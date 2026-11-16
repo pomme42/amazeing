@@ -1,6 +1,6 @@
 import random
 
-from .. import ALL_DIRECTIONS, Cell, Config, Direction, parse_file
+from .. import ALL_DIRECTIONS, Cell, Config, Direction, Maze, parse_file
 from .maze_generator import MazeGenerator
 
 
@@ -59,7 +59,7 @@ class BackTrackingGenerator(MazeGenerator):
             y = pos[1] + direction.value[1]
             self._dfs((x, y), direction)
 
-    def generate_maze(self) -> list[list[Cell]]:
+    def generate_maze(self) -> Maze:
         self.visited_squares = set()
         self.grid = [
             [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
@@ -68,12 +68,4 @@ class BackTrackingGenerator(MazeGenerator):
         starting_x = random.randint(0, self.config.WIDTH - 1)
         starting_y = random.randint(0, self.config.HEIGHT - 1)
         self._dfs((starting_x, starting_y), None)
-        return self.grid
-
-
-if __name__ == "__main__":
-    config = parse_file("config.txt")
-    generator = BackTrackingGenerator(config)
-    random.seed(67)
-    maze = generator.generate_maze()
-    print(maze)
+        return Maze(self.grid, self.config)

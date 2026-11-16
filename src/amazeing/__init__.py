@@ -1,5 +1,13 @@
-__all__ = ["Config", "Cell", "Direction", "parse_file", "ALL_DIRECTIONS"]
+__all__ = [
+    "Config",
+    "Cell",
+    "Direction",
+    "parse_file",
+    "ALL_DIRECTIONS",
+    "Maze",
+]
 
 from .cell import Cell
 from .config import Config, parse_file
 from .direction import ALL_DIRECTIONS, Direction
+from .maze import Maze

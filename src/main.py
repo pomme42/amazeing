@@ -10,4 +10,4 @@ if __name__ == "__main__":
     random.seed(67)
     maze = generator.generate_maze()
     exporter = StandardExport()
-    print(exporter.export(maze, config))
+    print(exporter.export(maze))
