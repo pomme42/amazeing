@@ -1,0 +1,20 @@
+[project]
+name = "amazeing"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "grlemonn", email = "grlemonn@student.42belgium.be" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "mypy>=2.4.1",
+    "pydantic>=2.14.3",
+]
+
+[project.scripts]
+amazeing = "amazeing:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
