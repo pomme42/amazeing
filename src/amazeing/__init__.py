@@ -1,3 +1,5 @@
-__all__ = ["Config"]
+__all__ = ["Config", "Cell", "Direction", "parse_file", "ALL_DIRECTIONS"]
 
-from .config import Config
+from .cell import Cell
+from .config import Config, parse_file
+from .direction import ALL_DIRECTIONS, Direction
