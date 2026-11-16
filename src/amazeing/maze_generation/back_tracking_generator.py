@@ -1,6 +1,8 @@
 import random
+from collections import deque
+from typing import Generator
 
-from .. import ALL_DIRECTIONS, Cell, Config, Direction, parse_file
+from .. import ALL_DIRECTIONS, Cell, Config, Direction, Maze
 from .maze_generator import MazeGenerator
 
 
@@ -49,17 +51,23 @@ class BackTrackingGenerator(MazeGenerator):
         self,
         pos: tuple[int, int],
         direction: Direction | None,
-    ) -> None:
-        if pos in self.visited_squares or not self._is_pos_in_grid(pos):
-            return
-        self.visited_squares.add(pos)
-        self._open_wall(pos, direction)
-        for direction in self._get_directions():
-            x = pos[0] + direction.value[0]
-            y = pos[1] + direction.value[1]
-            self._dfs((x, y), direction)
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        stack = [(pos, direction)]
+        while stack:
+            pos, direction = stack.pop()
+            if pos in self.visited_squares or not self._is_pos_in_grid(pos):
+                continue
+            self.visited_squares.add(pos)
+            self._open_wall(pos, direction)
+            yield (pos, direction)
+            for direction in self._get_directions():
+                x = pos[0] + direction.value[0]
+                y = pos[1] + direction.value[1]
+                stack.append(((x, y), direction))
 
-    def generate_maze(self) -> list[list[Cell]]:
+    def get_maze_generator(
+        self,
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         self.visited_squares = set()
         self.grid = [
             [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
@@ -67,13 +75,9 @@ class BackTrackingGenerator(MazeGenerator):
         ]
         starting_x = random.randint(0, self.config.WIDTH - 1)
         starting_y = random.randint(0, self.config.HEIGHT - 1)
-        self._dfs((starting_x, starting_y), None)
-        return self.grid
+        return self._dfs((starting_x, starting_y), None)
 
-
-if __name__ == "__main__":
-    config = parse_file("config.txt")
-    generator = BackTrackingGenerator(config)
-    random.seed(67)
-    maze = generator.generate_maze()
-    print(maze)
+    def generate_maze(self) -> Maze:
+        maze_generator = self.get_maze_generator()
+        deque(maze_generator, maxlen=0)
+        return Maze(self.grid, self.config)
