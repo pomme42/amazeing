@@ -161,12 +161,15 @@ class GUI:
 
     def remake_gui(self, generator: BTGnGen) -> None:
 
-        self.repaint()
+        # self.repaint()
+
         next(generator.gen)
         maze = generator.btg.grid
+        self.m.mlx_destroy_image(self.mlx_ptr, self.img_ptr)
         self.img_ptr = self.m.mlx_new_image(self.mlx_ptr, WIDTH, HEIGHT)
         self.data = self.m.mlx_get_data_addr(self.img_ptr)[0]
         self.make_image(maze)
+        self.m.mlx_clear_window(self.mlx_ptr, self.win_ptr)
         self.m.mlx_put_image_to_window(
             self.mlx_ptr, self.win_ptr, self.img_ptr, 0, 0
         )
@@ -180,7 +183,7 @@ class GUI:
         self.m.mlx_put_image_to_window(
             self.mlx_ptr, self.win_ptr, new_img_ptr, 0, 0
         )
-        self.m.mlx_destroy_image(self.mlx_ptr, new_img_ptr)
+        # self.m.mlx_destroy_image(self.mlx_ptr, new_img_ptr)
 
     def make_gui(self, maze_generator: BackTrackingGenerator) -> None:
 
@@ -192,6 +195,9 @@ class GUI:
             btggen,
         )
         self.m.mlx_loop(self.mlx_ptr)
+        self.m.mlx_destroy_image(self.mlx_ptr, self.img_ptr)
+        self.m.mlx_destroy_window(self.mlx_ptr, self.win_ptr)
+        self.m.mlx_release(self.mlx_ptr)
         print("Hello")
 
     def on_close(self, param) -> None:
