@@ -1,9 +1,9 @@
-from mlx import Mlx
-from amazeing import Cell
-from typing import Any
+from typing import Any, Generator
+
+from amazeing import Cell, Direction
 from amazeing.maze_generation import BackTrackingGenerator
-from typing import Generator
-from amazeing import Direction
+from mlx import Mlx
+
 from .. import Config
 
 
@@ -51,6 +51,13 @@ class GUI:
         b"\x06\x06\x33\xff",
         b"\x94\xeb\xfe\xff",
         b"\x00\x16\x56\xff",
+    ]
+    FTCOLORS = [
+        b"\xa9\xd4\x00\xff",
+        b"\xff\x55\x55\xff",
+        b"\x41\xff\x00\xff",
+        b"\x00\x3a\x6b\xff",
+        b"\x00\x5c\xf3\xff",
     ]
 
     def __init__(self, config: Config) -> None:
@@ -181,6 +188,25 @@ class GUI:
                 (east_offset - west_offset) // self.BYTES_PER_PIXEL
             )
 
+    def print_42_cells(self, curr_row: int, curr_cell: int) -> None:
+        color = self.FTCOLORS[self.theme]
+        data = self.m.mlx_get_data_addr(self.entry_exit_img_ptr)[0]
+        for height in range(
+            (curr_row * self.wall_length) + self.THICKNESS,
+            (curr_row * self.wall_length + self.wall_length) - self.THICKNESS,
+        ):
+            west_offset = (
+                height * self.WIDTH + curr_cell * self.wall_width
+            ) * self.BYTES_PER_PIXEL
+            east_offset = (
+                height * self.WIDTH
+                + (curr_cell + 1) * self.wall_width
+                - self.THICKNESS
+            ) * self.BYTES_PER_PIXEL
+            data[west_offset:east_offset] = color * (
+                (east_offset - west_offset) // self.BYTES_PER_PIXEL
+            )
+
     def make_image(self, maze: list[list[Cell]]) -> None:
         curr_row = 0
         for row in maze:
@@ -207,6 +233,8 @@ class GUI:
                     self.print_entry_exit(curr_row, curr_cell, True)
                 if (curr_cell, curr_row) == self.config.EXIT:
                     self.print_entry_exit(curr_row, curr_cell, False)
+                if (curr_cell, curr_row) in self.maze_gen.btg.get_cells_42():
+                    self.print_42_cells(curr_row, curr_cell)
                 curr_cell += 1
             curr_row += 1
 

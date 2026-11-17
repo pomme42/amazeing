@@ -41,30 +41,3 @@ class MazeGenerator(BaseMaze, abc.ABC):
         maze_generator = self.get_maze_generator()
         deque(maze_generator, maxlen=0)
         return Maze(self.grid, self.config)
-
-    def get_cells_42(self) -> list[tuple[int, int]]:
-        if self.config.WIDTH < 9 or self.config.HEIGHT < 7:
-            return []
-        x = (self.config.WIDTH - 1) // 2
-        y = (self.config.HEIGHT - 1) // 2
-        cells: list[tuple[int, int]] = [
-            (x - 1, y),
-            (x - 2, y),
-            (x - 3, y),
-            (x + 1, y),
-            (x + 2, y),
-            (x + 3, y),
-            (x - 1, y + 1),
-            (x - 1, y + 2),
-            (x - 3, y - 1),
-            (x - 3, y - 2),
-            (x + 1, y + 1),
-            (x + 1, y + 2),
-            (x + 2, y + 2),
-            (x + 3, y + 2),
-            (x + 3, y - 1),
-            (x + 1, y - 2),
-            (x + 2, y - 2),
-            (x + 3, y - 2),
-        ]
-        return cells
