@@ -2,9 +2,11 @@ import abc
 from collections import deque
 from typing import Generator
 
-from .. import Config, Direction, Maze
 from ..base_maze import BaseMaze
 from ..cell import Cell
+from ..config import Config
+from ..direction import Direction
+from ..maze import Maze
 
 
 class MazeGenerator(BaseMaze, abc.ABC):

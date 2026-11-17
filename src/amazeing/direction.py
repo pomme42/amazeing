@@ -7,6 +7,17 @@ class Direction(Enum):
     DOWN = (0, 1)
     LEFT = (-1, 0)
 
+    def __str__(self) -> str:
+        if self == self.UP:
+            return "N"
+        if self == self.RIGHT:
+            return "E"
+        if self == self.DOWN:
+            return "S"
+        if self == self.LEFT:
+            return "W"
+        return "?"
+
 
 ALL_DIRECTIONS = [
     Direction.UP,

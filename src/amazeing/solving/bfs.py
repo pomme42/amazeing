@@ -1,17 +1,45 @@
 import queue
 
-from .. import Cell, Config, Direction
+from ..direction import Direction
+from ..maze import Maze
+from .solver import Solver
 
 
-class BFS:
-    def solve(self, maze: list[list[Cell]], config: Config) -> list[Direction]:
+class BFS(Solver):
+    def _get_direction_list_from_direction_set(
+        self,
+        maze: Maze,
+        previous_node: dict[tuple[int, int], tuple[int, int]],
+        start: tuple[int, int],
+        end: tuple[int, int],
+    ) -> list[Direction]:
+        directions: list[Direction] = []
+        current_pos = end
+        while current_pos != start:
+            directions.append(
+                maze.get_directions_from_nodes(
+                    current_pos, previous_node[current_pos]
+                )
+            )
+            current_pos = previous_node[current_pos]
+        return directions[::-1]
+
+    def solve(
+        self, maze: Maze, start: tuple[int, int], end: tuple[int, int]
+    ) -> list[Direction]:
         q: queue.Queue[tuple[tuple[int, int], int]] = queue.Queue()
-        q.put((config.ENTRY, 0))
+        q.put((start, 0))
         costs: dict[tuple[int, int], int] = {}
+        previous_node: dict[tuple[int, int], tuple[int, int]] = {}
         while not q.empty():
-            (x, y), cost = q.get()
-            if (x, y) in costs and costs[(x, y)] <= cost:
-                continue
-            costs[(x, y)] = cost
-            # for neighbor in maze.get_neighbors()
-        return []
+            current_node, cost = q.get()
+            for neighbor in maze.get_neighbors(current_node):
+                if neighbor in costs and costs[neighbor] <= cost + 1:
+                    continue
+                costs[neighbor] = cost
+                previous_node[neighbor] = current_node
+                q.put((neighbor, cost + 1))
+        maze.path = self._get_direction_list_from_direction_set(
+            maze, previous_node, start, end
+        )
+        return maze.path
