@@ -1,0 +1,296 @@
+from mlx import Mlx
+from amazeing import Cell
+from typing import Any
+from amazeing.maze_generation import BackTrackingGenerator
+from typing import Generator
+from amazeing import Direction
+from .. import Config
+
+
+class MazeGenerators:
+    def __init__(
+        self,
+        btg: BackTrackingGenerator,
+        gen: Generator[tuple[tuple[int, int], Direction | None], None, None],
+    ):
+        self.btg = btg
+        self.gen = gen
+
+
+class GUI:
+    BYTES_PER_PIXEL = 4
+    WIDTH = 1000
+    HEIGHT = 1000
+    EXTRA_BUTTON_SPACE = 200
+    THICKNESS = 3
+    COLORS = [
+        b"\xa9\xd4\x00\xff",
+        b"\xff\x55\x55\xff",
+        b"\x41\xff\x00\xff",
+        b"\x00\x3a\x6b\xff",
+        b"\x00\x5c\xf3\xff",
+    ]
+    BGCOLORS = [
+        b"\x14\x0f\x0f\xff",
+        b"\x4a\x00\x00\xff",
+        b"\x0a\x0a\x0a\xff",
+        b"\xc8\xe6\xf5\xff",
+        b"\x02\x0c\x1a\xff",
+    ]
+    ENCOLORS = [
+        b"\x50\x60\x07\xff",
+        b"\x2a\x2e\x2e\xff",
+        b"\x15\x51\x00\xff",
+        b"\xb1\xdd\xef\xff",
+        b"\x00\x2c\x4a\xff",
+    ]
+
+    EXCOLORS = [
+        b"\x22\x21\x4e\xff",
+        b"\x4e\x00\x2e\xff",
+        b"\x06\x06\x33\xff",
+        b"\x94\xeb\xfe\xff",
+        b"\x00\x16\x56\xff",
+    ]
+
+    def __init__(self, config: Config) -> None:
+        self.wall_width, self.wall_length = self.get_maze_size(
+            config.WIDTH, config.HEIGHT
+        )
+        (
+            self.m,
+            self.mlx_ptr,
+            self.win_ptr,
+            self.img_ptr,
+            self.entry_exit_img_ptr,
+            self.data,
+        ) = self.init_mlx()
+        self.theme = 0
+        self.wall_color = self.COLORS[0]
+        self.background_color = self.BGCOLORS[0]
+        self.maze = [[Cell.ALL_OPEN]]
+        self.config = config
+        self.isfinished = False
+        self.printpath = False
+
+    @classmethod
+    def get_maze_size(cls, width: int, height: int) -> tuple[int, int]:
+        width_wall = cls.WIDTH // width
+        height_wall = cls.HEIGHT // height
+        return (width_wall, height_wall)
+
+    @classmethod
+    def init_mlx(cls) -> tuple[Mlx, Any, Any, Any, Any, memoryview]:
+        m = Mlx()
+
+        mlx_ptr = m.mlx_init()
+        win_ptr = m.mlx_new_window(
+            mlx_ptr,
+            cls.WIDTH,
+            cls.HEIGHT + cls.EXTRA_BUTTON_SPACE,
+            "Game loop",
+        )
+        img_ptr = m.mlx_new_image(
+            mlx_ptr, cls.WIDTH, cls.HEIGHT + cls.EXTRA_BUTTON_SPACE
+        )
+        entry_exit_img_ptr = m.mlx_new_image(
+            mlx_ptr, cls.WIDTH, cls.HEIGHT + cls.EXTRA_BUTTON_SPACE
+        )
+        data = m.mlx_get_data_addr(img_ptr)[0]
+        return (m, mlx_ptr, win_ptr, img_ptr, entry_exit_img_ptr, data)
+
+    def print_north_wall(
+        self,
+        curr_row: int,
+        curr_cell: int,
+    ) -> None:
+        for curr_line in range(self.THICKNESS):
+            offset = (
+                curr_line * self.WIDTH
+                + curr_row * self.wall_length * self.WIDTH
+                + curr_cell * self.wall_width
+            ) * self.BYTES_PER_PIXEL
+            offset_end = offset + self.wall_width * self.BYTES_PER_PIXEL
+            self.data[offset:offset_end] = self.wall_color * self.wall_width
+
+    def print_south_wall(
+        self,
+        curr_row: int,
+        curr_cell: int,
+    ) -> None:
+        for curr_line in range(1, self.THICKNESS + 1):
+            offset = (
+                curr_line * self.WIDTH * -1
+                + (curr_row + 1) * self.wall_length * self.WIDTH
+                + curr_cell * self.wall_width
+            ) * self.BYTES_PER_PIXEL
+            offset_end = offset + self.wall_width * self.BYTES_PER_PIXEL
+            self.data[offset:offset_end] = self.wall_color * self.wall_width
+
+    def print_west_wall(
+        self,
+        curr_row: int,
+        curr_cell: int,
+    ) -> None:
+        for height in range(
+            (curr_row * self.wall_length),
+            (curr_row * self.wall_length + self.wall_length),
+        ):
+            offset = (
+                height * self.WIDTH + curr_cell * self.wall_width
+            ) * self.BYTES_PER_PIXEL
+            offset_end = offset + self.THICKNESS * self.BYTES_PER_PIXEL
+            self.data[offset:offset_end] = self.wall_color * self.THICKNESS
+
+    def print_east_wall(
+        self,
+        curr_row: int,
+        curr_cell: int,
+    ) -> None:
+        for height in range(
+            (curr_row * self.wall_length),
+            (curr_row * self.wall_length + self.wall_length),
+        ):
+            offset = (
+                height * self.WIDTH + (curr_cell + 1) * self.wall_width
+            ) * self.BYTES_PER_PIXEL
+            offset_begin = offset - self.THICKNESS * self.BYTES_PER_PIXEL
+            self.data[offset_begin:offset] = self.wall_color * self.THICKNESS
+
+    def print_entry_exit(
+        self, curr_row: int, curr_cell: int, is_entry: bool
+    ) -> None:
+        if is_entry is True:
+            color = self.ENCOLORS[self.theme]
+        else:
+            color = self.EXCOLORS[self.theme]
+        data = self.m.mlx_get_data_addr(self.entry_exit_img_ptr)[0]
+        for height in range(
+            (curr_row * self.wall_length) + self.THICKNESS,
+            (curr_row * self.wall_length + self.wall_length) - self.THICKNESS,
+        ):
+            west_offset = (
+                height * self.WIDTH + curr_cell * self.wall_width
+            ) * self.BYTES_PER_PIXEL
+            east_offset = (
+                height * self.WIDTH
+                + (curr_cell + 1) * self.wall_width
+                - self.THICKNESS
+            ) * self.BYTES_PER_PIXEL
+            data[west_offset:east_offset] = color * (
+                (east_offset - west_offset) // self.BYTES_PER_PIXEL
+            )
+
+    def make_image(self, maze: list[list[Cell]]) -> None:
+        curr_row = 0
+        for row in maze:
+            curr_cell = 0
+            for cell in row:
+                if cell & Cell.NORTH_CLOSED:
+                    self.print_north_wall(curr_row, curr_cell)
+                if cell & Cell.SOUTH_CLOSED:
+                    self.print_south_wall(curr_row, curr_cell)
+                if cell & Cell.WEST_CLOSED:
+                    self.print_west_wall(curr_row, curr_cell)
+                if cell & Cell.EAST_CLOSED:
+                    self.print_east_wall(curr_row, curr_cell)
+
+                curr_cell += 1
+            curr_row += 1
+
+    def make_extry_exit_image(self) -> None:
+        curr_row = 0
+        for row in self.maze:
+            curr_cell = 0
+            for cell in row:
+                if (curr_cell, curr_row) == self.config.ENTRY:
+                    self.print_entry_exit(curr_row, curr_cell, True)
+                if (curr_cell, curr_row) == self.config.EXIT:
+                    self.print_entry_exit(curr_row, curr_cell, False)
+                curr_cell += 1
+            curr_row += 1
+
+    def print_image(self) -> None:
+        self.m.mlx_sync(self.mlx_ptr, self.m.SYNC_IMAGE_WRITABLE, self.img_ptr)
+        self.data[:] = self.background_color * (
+            len(self.data) // self.BYTES_PER_PIXEL
+        )
+        self.make_image(self.maze)
+        self.m.mlx_put_image_to_window(
+            self.mlx_ptr, self.win_ptr, self.img_ptr, 0, 0
+        )
+        self.m.mlx_put_image_to_window(
+            self.mlx_ptr, self.win_ptr, self.entry_exit_img_ptr, 0, 0
+        )
+        self.m.mlx_string_put(
+            self.mlx_ptr,
+            self.win_ptr,
+            200,
+            self.HEIGHT + self.EXTRA_BUTTON_SPACE // 2,
+            int.from_bytes(self.wall_color[:-1], "big"),
+            "1: reset     2: toggle path     3: toggle theme     5: quit",
+        )
+        if self.isfinished is True and self.printpath is True:
+            pass
+
+    def frame(self, param: Any) -> None:
+        self.maze = self.maze_gen.btg.grid
+        try:
+            next(self.maze_gen.gen)
+            self.isfinished = False
+            self.print_image()
+        except StopIteration:
+            self.isfinished = True
+
+    def make_gui(self) -> None:
+        self.m.mlx_hook(self.win_ptr, 33, 0, self.on_close, None)
+        self.m.mlx_hook(self.win_ptr, 2, 1, self.button_pressed, None)
+        maze_generator = BackTrackingGenerator(self.config)
+        self.maze_gen = MazeGenerators(
+            maze_generator, maze_generator.get_maze_generator()
+        )
+        self.maze = self.maze_gen.btg.grid
+        self.make_extry_exit_image()
+        self.m.mlx_loop_hook(self.mlx_ptr, self.frame, None)
+        self.m.mlx_loop(self.mlx_ptr)
+        self.m.mlx_destroy_image(self.mlx_ptr, self.img_ptr)
+        self.m.mlx_destroy_window(self.mlx_ptr, self.win_ptr)
+        self.m.mlx_release(self.mlx_ptr)
+
+    def reset_seed(self) -> None:
+        maze_generator = BackTrackingGenerator(self.config)
+        self.maze_gen = MazeGenerators(
+            maze_generator, maze_generator.get_maze_generator()
+        )
+
+    def toggle_path(self) -> None:
+        self.printpath = not self.printpath
+
+    def change_wall_color(self) -> None:
+        self.wall_color = self.COLORS[self.theme]
+
+    def change_background_color(self) -> None:
+        self.background_color = self.BGCOLORS[self.theme]
+
+    def change_theme(self) -> None:
+        if self.theme == 4:
+            self.theme = 0
+        else:
+            self.theme += 1
+        self.change_background_color()
+        self.change_wall_color()
+        self.make_extry_exit_image()
+        self.print_image()
+
+    def button_pressed(self, keycode: int, param: Any) -> None:
+        if keycode == 51:  # 3
+            self.change_theme()
+        if keycode == 53:  # 5
+            self.on_close(param)
+        if keycode == 49:  # 1
+            self.reset_seed()
+        if keycode == 50:  # 2
+            self.toggle_path()
+
+    def on_close(self, param: Any) -> None:
+        self.m.mlx_loop_exit(self.mlx_ptr)
