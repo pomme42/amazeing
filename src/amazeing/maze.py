@@ -29,6 +29,3 @@ class Maze(BaseMaze):
             if self.is_direction_available(pos, direction):
                 neighbors.append(self.get_pos_from_direction(pos, direction))
         return neighbors
-
-    def get_path(self) -> list[Direction]:
-        return self.path
