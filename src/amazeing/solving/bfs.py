@@ -13,4 +13,5 @@ class BFS:
             if (x, y) in costs and costs[(x, y)] <= cost:
                 continue
             costs[(x, y)] = cost
+            # for neighbor in maze.get_neighbors()
         return []

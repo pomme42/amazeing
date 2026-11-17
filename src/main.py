@@ -11,8 +11,3 @@ if __name__ == "__main__":
     maze = generator.generate_maze()
     exporter = StandardExport()
     print(exporter.export(maze))
-    random.seed(67)
-    maze_generator = generator.get_maze_generator()
-    for _ in range(10):
-        pos, direction = next(maze_generator)
-        print(pos, direction)

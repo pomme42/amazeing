@@ -1,7 +1,5 @@
-from . import Cell, Config
+from . import BaseMaze
 
 
-class Maze:
-    def __init__(self, maze: list[list[Cell]], config: Config) -> None:
-        self.maze = maze
-        self.config = config
+class Maze(BaseMaze):
+    pass

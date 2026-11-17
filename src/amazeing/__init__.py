@@ -5,8 +5,10 @@ __all__ = [
     "parse_file",
     "ALL_DIRECTIONS",
     "Maze",
+    "BaseMaze",
 ]
 
+from .base_maze import BaseMaze
 from .cell import Cell
 from .config import Config, parse_file
 from .direction import ALL_DIRECTIONS, Direction
