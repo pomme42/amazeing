@@ -40,7 +40,7 @@ class BackTrackingGenerator(MazeGenerator):
     def get_maze_generator(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
-        self.visited_squares = set()
+        self.visited_squares = set(self.get_cells_42())
         self.grid = [
             [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
             for _ in range(self.config.HEIGHT)
