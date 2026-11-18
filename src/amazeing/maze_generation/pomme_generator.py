@@ -7,16 +7,36 @@ from ..direction import ALL_DIRECTIONS, Direction
 from .maze_generator import MazeGenerator
 
 
+def merge_generators(
+    *generators: Generator[
+        tuple[tuple[int, int], Direction | None], None, None
+    ],
+) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+    for generator in generators:
+        for value in generator:
+            yield value
+
+
 class PommeGenerator(MazeGenerator):
     def __init__(self, config: Config) -> None:
         if not self.is_valid_for_config(config):
             raise ValueError("maze generator not valid for config")
         self.config = config
-        self.grid: list[list[Cell]] = []
+        self.grid = [
+            [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
+            for _ in range(self.config.HEIGHT)
+        ]
 
-    def _is_wall_valid(self, wall: tuple[tuple[int, int], Direction]) -> bool:
+    def _is_wall_valid_for_destruction(
+        self, wall: tuple[tuple[int, int], Direction]
+    ) -> bool:
         pos, direction = wall
         if pos in self.config.get_cells_42():
+            return False
+        if (
+            pos[0] + direction.value[0],
+            pos[1] + direction.value[1],
+        ) in self.config.get_cells_42():
             return False
         if self.is_direction_available(pos, direction):
             return False
@@ -30,20 +50,135 @@ class PommeGenerator(MazeGenerator):
             return False
         return True
 
-    def __get_random_wall(self) -> tuple[tuple[int, int], Direction]:
-        return (
-            (
-                random.randint(0, self.config.WIDTH - 1),
-                random.randint(0, self.config.HEIGHT - 1),
-            ),
-            random.choice(ALL_DIRECTIONS),
-        )
+    def empty_square(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        walls: list[tuple[tuple[int, int], Direction]] = []
+        for x in range(left, right):
+            for y in range(top, bottom):
+                walls.append(((x, y), Direction.RIGHT))
+                walls.append(((x, y), Direction.DOWN))
+        for x in range(left, right):
+            walls.append(((x, bottom), Direction.RIGHT))
+        for y in range(top, bottom):
+            walls.append(((right, y), Direction.DOWN))
+        for wall in filter(self._is_wall_valid_for_destruction, walls):
+            self._open_wall(wall[0], wall[1])
+            yield wall
 
-    def _get_random_wall(self) -> tuple[tuple[int, int], Direction]:
-        wall = self.__get_random_wall()
-        while not self._is_wall_valid(wall):
-            wall = self.__get_random_wall()
-        return wall
+    def three_three_generator(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        x = (right + left) // 2
+        y = (bottom + top) // 2
+        directions = random.sample(ALL_DIRECTIONS, k=2)
+        walls = map(lambda direction: ((x, y), direction), directions)
+        for wall in walls:
+            self._open_wall(wall[0], wall[1])
+            yield wall
+
+    def two_three_generator(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        x = (left + right) // 2
+        y = top
+        wall = ((x, y), Direction.DOWN)
+        self._open_wall(*wall)
+        yield wall
+
+    def three_two_generator(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        x = left
+        y = (bottom + top) // 2
+        wall = ((x, y), Direction.RIGHT)
+        self._open_wall(*wall)
+        yield wall
+
+    def _dfs(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        generators = [self.empty_square(top, bottom, left, right)]
+        if bottom - top == 2 and right - left == 2:
+            generators.append(
+                self.three_three_generator(top, bottom, left, right)
+            )
+        if bottom - top == 2 and right - left == 1:
+            generators.append(
+                self.three_two_generator(top, bottom, left, right)
+            )
+        if bottom - top == 1 and right - left == 2:
+            generators.append(
+                self.two_three_generator(top, bottom, left, right)
+            )
+        return merge_generators(*generators)
+
+    def _get_maze_generator(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        MIN_SIZE = 3
+        self.grid = [
+            [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
+            for _ in range(self.config.HEIGHT)
+        ]
+        if bottom - top >= MIN_SIZE and right - left >= MIN_SIZE:
+            return merge_generators(
+                self._get_maze_generator(
+                    top,
+                    ((top + bottom) // 2),
+                    left,
+                    ((left + right) // 2),
+                ),
+                self._get_maze_generator(
+                    top,
+                    ((top + bottom) // 2),
+                    ((left + right) // 2) + 1,
+                    right,
+                ),
+                self._get_maze_generator(
+                    ((top + bottom) // 2) + 1,
+                    bottom,
+                    ((left + right) // 2) + 1,
+                    right,
+                ),
+                self._get_maze_generator(
+                    ((top + bottom) // 2) + 1,
+                    bottom,
+                    left,
+                    ((left + right) // 2),
+                ),
+            )
+        elif bottom - top >= MIN_SIZE:
+            return merge_generators(
+                self._get_maze_generator(
+                    top,
+                    ((top + bottom) // 2),
+                    left,
+                    right,
+                ),
+                self._get_maze_generator(
+                    ((top + bottom) // 2) + 1,
+                    bottom,
+                    left,
+                    right,
+                ),
+            )
+        elif right - left >= MIN_SIZE:
+            return merge_generators(
+                self._get_maze_generator(
+                    top,
+                    bottom,
+                    left,
+                    ((left + right) // 2) - 1,
+                ),
+                self._get_maze_generator(
+                    top,
+                    bottom,
+                    ((left + right) // 2),
+                    right,
+                ),
+            )
+        return self._dfs(top, bottom, left, right)
 
     def get_maze_generator(
         self,
@@ -52,13 +187,13 @@ class PommeGenerator(MazeGenerator):
             [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
             for _ in range(self.config.HEIGHT)
         ]
-        while True:
-            wall = self._get_random_wall()
-            print(len(self.grid), len(self.grid[0]))
-            print(wall)
-            self._open_wall(wall[0], wall[1])
-            yield wall
+        return self._get_maze_generator(
+            0,
+            self.config.HEIGHT - 1,
+            0,
+            self.config.WIDTH - 1,
+        )
 
     @classmethod
     def is_valid_for_config(self, config: Config) -> bool:
-        return not config.PERFECT
+        return True
