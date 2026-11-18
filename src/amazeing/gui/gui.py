@@ -232,7 +232,10 @@ class GUI:
                     self.print_cell(
                         curr_row, curr_cell, data, self.EXCOLORS[self.theme]
                     )
-                if (curr_cell, curr_row) in self.maze_gen.btg.get_cells_42():
+                if (
+                    curr_cell,
+                    curr_row,
+                ) in self.maze_gen.btg.config.get_cells_42():
                     self.print_cell(
                         curr_row, curr_cell, data, self.FTCOLORS[self.theme]
                     )

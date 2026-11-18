@@ -31,26 +31,57 @@ class Config(BaseModel):
             raise ValueError("entry and exit cannot be the same")
         return self
 
-    def _check_valid_pos(self, pos: tuple[int, int]) -> None:
+    def _check_valid_pos(self, pos: tuple[int, int], name: str) -> None:
         x, y = pos
         if x < 0:
-            raise ValueError(f"x ({x}) must be bigger than 0")
+            raise ValueError(f"{name}, x ({x}) must be bigger than 0")
         if y < 0:
-            raise ValueError(f"y ({y}) must be bigger than 0")
+            raise ValueError(f"{name}, y ({y}) must be bigger than 0")
         if x >= self.WIDTH:
             raise ValueError(
-                f"x ({x}) must be smaller than WIDTH ({self.WIDTH})"
+                f"{name}, x ({x}) must be smaller than WIDTH ({self.WIDTH})"
             )
         if y >= self.HEIGHT:
             raise ValueError(
-                f"y ({y}) must be smaller than HEIGHT ({self.HEIGHT})"
+                f"{name}, y ({y}) must be smaller than HEIGHT ({self.HEIGHT})"
+            )
+        if (x, y) in self.get_cells_42():
+            raise ValueError(
+                f"{name} ({x}, {y}) must not be part of the 42 pattern"
             )
 
     @model_validator(mode="after")
     def check_valid_entry_and_exit(self) -> "Config":
-        self._check_valid_pos(self.ENTRY)
-        self._check_valid_pos(self.EXIT)
+        self._check_valid_pos(self.ENTRY, "ENTRY")
+        self._check_valid_pos(self.EXIT, "EXIT")
         return self
+
+    def get_cells_42(self) -> list[tuple[int, int]]:
+        if self.WIDTH < 10 or self.HEIGHT < 7:
+            return []
+        x = (self.WIDTH - 1) // 2
+        y = (self.HEIGHT - 1) // 2
+        cells: list[tuple[int, int]] = [
+            (x - 1, y),
+            (x - 2, y),
+            (x - 3, y),
+            (x + 1, y),
+            (x + 2, y),
+            (x + 3, y),
+            (x - 1, y + 1),
+            (x - 1, y + 2),
+            (x - 3, y - 1),
+            (x - 3, y - 2),
+            (x + 1, y + 1),
+            (x + 1, y + 2),
+            (x + 2, y + 2),
+            (x + 3, y + 2),
+            (x + 3, y - 1),
+            (x + 1, y - 2),
+            (x + 2, y - 2),
+            (x + 3, y - 2),
+        ]
+        return cells
 
 
 def parse_file(file_name: str) -> Config:
