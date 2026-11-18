@@ -111,6 +111,7 @@ class GUI:
             mlx_ptr, cls.WIDTH, cls.HEIGHT + cls.EXTRA_BUTTON_SPACE
         )
         data = m.mlx_get_data_addr(img_ptr)[0]
+        m.mlx_do_key_autorepeatoff(mlx_ptr)
         return (
             m,
             mlx_ptr,
@@ -360,3 +361,4 @@ class GUI:
 
     def on_close(self, param: Any) -> None:
         self.m.mlx_loop_exit(self.mlx_ptr)
+        self.m.mlx_do_key_autorepeaton(self.mlx_ptr)
