@@ -9,20 +9,6 @@ class Maze(BaseMaze):
         super().__init__(grid, config)
         self.path: list[Direction] | None = None
 
-    def is_direction_available(
-        self, pos: tuple[int, int], direction: Direction
-    ) -> bool:
-        x, y = pos
-        if direction == Direction.UP:
-            return self.grid[y][x] & Cell.NORTH_CLOSED == 0
-        if direction == Direction.RIGHT:
-            return self.grid[y][x] & Cell.EAST_CLOSED == 0
-        if direction == Direction.DOWN:
-            return self.grid[y][x] & Cell.SOUTH_CLOSED == 0
-        if direction == Direction.LEFT:
-            return self.grid[y][x] & Cell.WEST_CLOSED == 0
-        return False
-
     def get_neighbors(self, pos: tuple[int, int]) -> list[tuple[int, int]]:
         neighbors: list[tuple[int, int]] = []
         for direction in self._get_directions():

@@ -30,7 +30,10 @@ class BackTrackingGenerator(MazeGenerator):
             if pos in self.visited_squares or not self._is_pos_in_grid(pos):
                 continue
             self.visited_squares.add(pos)
-            self._open_wall(pos, direction)
+            if direction:
+                self._open_wall(
+                    pos, Direction((-direction.value[0], -direction.value[1]))
+                )
             yield (pos, direction)
             for direction in self._get_random_directions():
                 x = pos[0] + direction.value[0]

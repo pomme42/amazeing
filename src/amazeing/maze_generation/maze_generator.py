@@ -25,17 +25,17 @@ class MazeGenerator(BaseMaze, abc.ABC):
         if direction is None:
             return
         if direction == Direction.UP:
-            self.grid[pos[1]][pos[0]] ^= Cell.SOUTH_CLOSED
-            self.grid[pos[1] + 1][pos[0]] ^= Cell.NORTH_CLOSED
-        elif direction == Direction.LEFT:
-            self.grid[pos[1]][pos[0]] ^= Cell.EAST_CLOSED
-            self.grid[pos[1]][pos[0] + 1] ^= Cell.WEST_CLOSED
-        elif direction == Direction.DOWN:
             self.grid[pos[1]][pos[0]] ^= Cell.NORTH_CLOSED
             self.grid[pos[1] - 1][pos[0]] ^= Cell.SOUTH_CLOSED
-        elif direction == Direction.RIGHT:
+        elif direction == Direction.LEFT:
             self.grid[pos[1]][pos[0]] ^= Cell.WEST_CLOSED
             self.grid[pos[1]][pos[0] - 1] ^= Cell.EAST_CLOSED
+        elif direction == Direction.DOWN:
+            self.grid[pos[1]][pos[0]] ^= Cell.SOUTH_CLOSED
+            self.grid[pos[1] + 1][pos[0]] ^= Cell.NORTH_CLOSED
+        elif direction == Direction.RIGHT:
+            self.grid[pos[1]][pos[0]] ^= Cell.EAST_CLOSED
+            self.grid[pos[1]][pos[0] + 1] ^= Cell.WEST_CLOSED
 
     def generate_maze(self) -> Maze:
         maze_generator = self.get_maze_generator()

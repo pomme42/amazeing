@@ -11,6 +11,20 @@ class BaseMaze(abc.ABC):
         self.grid = grid
         self.config = config
 
+    def is_direction_available(
+        self, pos: tuple[int, int], direction: Direction
+    ) -> bool:
+        x, y = pos
+        if direction == Direction.UP:
+            return self.grid[y][x] & Cell.NORTH_CLOSED == 0
+        if direction == Direction.RIGHT:
+            return self.grid[y][x] & Cell.EAST_CLOSED == 0
+        if direction == Direction.DOWN:
+            return self.grid[y][x] & Cell.SOUTH_CLOSED == 0
+        if direction == Direction.LEFT:
+            return self.grid[y][x] & Cell.WEST_CLOSED == 0
+        return False
+
     def _is_pos_in_grid(self, pos: tuple[int, int]) -> bool:
         x, y = pos
         if x < 0 or y < 0 or x >= self.config.WIDTH or y >= self.config.HEIGHT:

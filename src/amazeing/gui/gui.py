@@ -1,7 +1,8 @@
 from typing import Any, Generator
 
 from amazeing import Cell, Direction, Maze
-from amazeing.maze_generation import BackTrackingGenerator
+from amazeing.maze_generation import (BackTrackingGenerator, MazeGenerator,
+                                      PommeGenerator)
 from amazeing.solving import BFS
 from mlx.mlx import Mlx
 
@@ -11,7 +12,7 @@ from .. import Config
 class MazeGenerators:
     def __init__(
         self,
-        btg: BackTrackingGenerator,
+        btg: MazeGenerator,
         gen: Generator[tuple[tuple[int, int], Direction | None], None, None],
     ):
         self.btg = btg
