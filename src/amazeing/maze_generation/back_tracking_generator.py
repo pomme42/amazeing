@@ -48,4 +48,7 @@ class BackTrackingGenerator(MazeGenerator):
         ]
         starting_x = random.randint(0, self.config.WIDTH - 1)
         starting_y = random.randint(0, self.config.HEIGHT - 1)
+        while (starting_x, starting_y) in self.config.get_cells_42():
+            starting_x = random.randint(0, self.config.WIDTH - 1)
+            starting_y = random.randint(0, self.config.HEIGHT - 1)
         return self._dfs((starting_x, starting_y), None)

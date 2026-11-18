@@ -316,6 +316,7 @@ class GUI:
         self.m.mlx_release(self.mlx_ptr)
 
     def reset_seed(self) -> None:
+        self.config.regenerate_seed()
         maze_generator = BackTrackingGenerator(self.config)
         self.maze_gen = MazeGenerators(
             maze_generator, maze_generator.get_maze_generator()

@@ -1,7 +1,13 @@
+import random
+import sys
 from typing import Any, Optional
 
 from pydantic import (BaseModel, Field, ValidationError, field_validator,
                       model_validator)
+
+
+def generate_seed() -> str:
+    return "".join(random.choices("0123456789", k=20))
 
 
 class Config(BaseModel):
@@ -11,7 +17,7 @@ class Config(BaseModel):
     EXIT: tuple[int, int]
     OUTPUT_FILE: str
     PERFECT: bool = False
-    SEED: Optional[str] = None
+    SEED: Optional[str] = generate_seed()
 
     @field_validator("ENTRY", "EXIT", mode="before")
     @classmethod
@@ -46,23 +52,38 @@ class Config(BaseModel):
             raise ValueError(
                 f"{name}, y ({y}) must be smaller than HEIGHT ({self.HEIGHT})"
             )
-        if (x, y) in self.get_cells_42():
-            raise ValueError(
-                f"{name} ({x}, {y}) must not be part of the 42 pattern"
-            )
 
     @model_validator(mode="after")
     def check_valid_entry_and_exit(self) -> "Config":
         self._check_valid_pos(self.ENTRY, "ENTRY")
         self._check_valid_pos(self.EXIT, "EXIT")
+        self.warning_missing_42()
         return self
 
-    def get_cells_42(self) -> list[tuple[int, int]]:
-        if self.WIDTH < 10 or self.HEIGHT < 7:
-            return []
+    def regenerate_seed(self) -> None:
+        self.SEED = generate_seed()
+
+    def warning_missing_42(self) -> None:
+        if self.is_grid_too_small_for_42():
+            print(
+                "didn't put the 42 because grid too small",
+                file=sys.stderr,
+            )
+        elif self.is_entry_in_42():
+            print(
+                "didn't put the 42 because of the entry position",
+                file=sys.stderr,
+            )
+        elif self.is_exit_in_42():
+            print(
+                "didn't put the 42 because of the exit position",
+                file=sys.stderr,
+            )
+
+    def __get_cells_42(self) -> list[tuple[int, int]]:
         x = (self.WIDTH - 1) // 2
         y = (self.HEIGHT - 1) // 2
-        cells: list[tuple[int, int]] = [
+        return [
             (x - 1, y),
             (x - 2, y),
             (x - 3, y),
@@ -82,6 +103,22 @@ class Config(BaseModel):
             (x + 2, y - 2),
             (x + 3, y - 2),
         ]
+
+    def is_entry_in_42(self) -> bool:
+        return self.ENTRY in self.__get_cells_42()
+
+    def is_exit_in_42(self) -> bool:
+        return self.EXIT in self.__get_cells_42()
+
+    def is_grid_too_small_for_42(self) -> bool:
+        return self.WIDTH < 10 or self.HEIGHT < 7
+
+    def get_cells_42(self) -> list[tuple[int, int]]:
+        if self.is_grid_too_small_for_42():
+            return []
+        cells = self.__get_cells_42()
+        if self.ENTRY in cells or self.EXIT in cells:
+            return []
         return cells
 
 
