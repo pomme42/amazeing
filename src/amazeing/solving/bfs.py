@@ -6,8 +6,9 @@ from .solver import Solver
 
 
 class BFS(Solver):
+    @classmethod
     def _get_direction_list_from_direction_set(
-        self,
+        cls,
         maze: Maze,
         previous_node: dict[tuple[int, int], tuple[int, int]],
         start: tuple[int, int],
@@ -24,8 +25,9 @@ class BFS(Solver):
             current_pos = previous_node[current_pos]
         return directions[::-1]
 
+    @classmethod
     def solve(
-        self, maze: Maze, start: tuple[int, int], end: tuple[int, int]
+        cls, maze: Maze, start: tuple[int, int], end: tuple[int, int]
     ) -> list[Direction]:
         q: queue.Queue[tuple[tuple[int, int], int]] = queue.Queue()
         q.put((start, 0))
@@ -39,7 +41,7 @@ class BFS(Solver):
                 costs[neighbor] = cost
                 previous_node[neighbor] = current_node
                 q.put((neighbor, cost + 1))
-        maze.path = self._get_direction_list_from_direction_set(
+        maze.path = cls._get_direction_list_from_direction_set(
             maze, previous_node, start, end
         )
         return maze.path
