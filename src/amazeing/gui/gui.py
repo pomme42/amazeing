@@ -1,9 +1,9 @@
 from typing import Any, Generator
 
-import mlx.Mlx as Mlx
-
-from amazeing import Cell, Direction
+from amazeing import Cell, Direction, Maze
 from amazeing.maze_generation import BackTrackingGenerator
+from amazeing.solving import BFS
+from mlx.mlx import Mlx
 
 from .. import Config
 
@@ -24,6 +24,8 @@ class GUI:
     HEIGHT = 1000
     EXTRA_BUTTON_SPACE = 200
     THICKNESS = 3
+    BLANKCOLOR = b"\x00\x00\x00\x00"
+    CELL_OFFSET = 10
     COLORS = [
         b"\xa9\xd4\x00\xff",
         b"\xff\x55\x55\xff",
@@ -71,6 +73,7 @@ class GUI:
             self.win_ptr,
             self.img_ptr,
             self.entry_exit_img_ptr,
+            self.path_img_ptr,
             self.data,
         ) = self.init_mlx()
         self.theme = 0
@@ -88,7 +91,7 @@ class GUI:
         return (width_wall, height_wall)
 
     @classmethod
-    def init_mlx(cls) -> tuple[Mlx, Any, Any, Any, Any, memoryview]:
+    def init_mlx(cls) -> tuple[Mlx, Any, Any, Any, Any, Any, memoryview]:
         m = Mlx()
 
         mlx_ptr = m.mlx_init()
@@ -104,8 +107,19 @@ class GUI:
         entry_exit_img_ptr = m.mlx_new_image(
             mlx_ptr, cls.WIDTH, cls.HEIGHT + cls.EXTRA_BUTTON_SPACE
         )
+        path_image_ptr = m.mlx_new_image(
+            mlx_ptr, cls.WIDTH, cls.HEIGHT + cls.EXTRA_BUTTON_SPACE
+        )
         data = m.mlx_get_data_addr(img_ptr)[0]
-        return (m, mlx_ptr, win_ptr, img_ptr, entry_exit_img_ptr, data)
+        return (
+            m,
+            mlx_ptr,
+            win_ptr,
+            img_ptr,
+            entry_exit_img_ptr,
+            path_image_ptr,
+            data,
+        )
 
     def print_north_wall(
         self,
@@ -165,52 +179,31 @@ class GUI:
             offset_begin = offset - self.THICKNESS * self.BYTES_PER_PIXEL
             self.data[offset_begin:offset] = self.wall_color * self.THICKNESS
 
-    def print_entry_exit(
-        self, curr_row: int, curr_cell: int, is_entry: bool
+    def print_cell(
+        self, curr_row: int, curr_cell: int, data: memoryview, color: bytes
     ) -> None:
-        if is_entry is True:
-            color = self.ENCOLORS[self.theme]
-        else:
-            color = self.EXCOLORS[self.theme]
-        data = self.m.mlx_get_data_addr(self.entry_exit_img_ptr)[0]
         for height in range(
-            (curr_row * self.wall_length) + self.THICKNESS,
-            (curr_row * self.wall_length + self.wall_length) - self.THICKNESS,
+            (curr_row * self.wall_length) + self.CELL_OFFSET,
+            (curr_row * self.wall_length + self.wall_length)
+            - self.CELL_OFFSET,
         ):
             west_offset = (
-                height * self.WIDTH + curr_cell * self.wall_width
+                height * self.WIDTH
+                + curr_cell * self.wall_width
+                + self.CELL_OFFSET
             ) * self.BYTES_PER_PIXEL
             east_offset = (
                 height * self.WIDTH
                 + (curr_cell + 1) * self.wall_width
-                - self.THICKNESS
+                - self.CELL_OFFSET
             ) * self.BYTES_PER_PIXEL
             data[west_offset:east_offset] = color * (
                 (east_offset - west_offset) // self.BYTES_PER_PIXEL
             )
 
-    def print_42_cells(self, curr_row: int, curr_cell: int) -> None:
-        color = self.FTCOLORS[self.theme]
-        data = self.m.mlx_get_data_addr(self.entry_exit_img_ptr)[0]
-        for height in range(
-            (curr_row * self.wall_length) + self.THICKNESS,
-            (curr_row * self.wall_length + self.wall_length) - self.THICKNESS,
-        ):
-            west_offset = (
-                height * self.WIDTH + curr_cell * self.wall_width
-            ) * self.BYTES_PER_PIXEL
-            east_offset = (
-                height * self.WIDTH
-                + (curr_cell + 1) * self.wall_width
-                - self.THICKNESS
-            ) * self.BYTES_PER_PIXEL
-            data[west_offset:east_offset] = color * (
-                (east_offset - west_offset) // self.BYTES_PER_PIXEL
-            )
-
-    def make_image(self, maze: list[list[Cell]]) -> None:
+    def make_image(self) -> None:
         curr_row = 0
-        for row in maze:
+        for row in self.maze:
             curr_cell = 0
             for cell in row:
                 if cell & Cell.NORTH_CLOSED:
@@ -227,30 +220,60 @@ class GUI:
 
     def make_extry_exit_image(self) -> None:
         curr_row = 0
+        data = self.m.mlx_get_data_addr(self.entry_exit_img_ptr)[0]
         for row in self.maze:
             curr_cell = 0
             for cell in row:
                 if (curr_cell, curr_row) == self.config.ENTRY:
-                    self.print_entry_exit(curr_row, curr_cell, True)
+                    self.print_cell(
+                        curr_row, curr_cell, data, self.ENCOLORS[self.theme]
+                    )
                 if (curr_cell, curr_row) == self.config.EXIT:
-                    self.print_entry_exit(curr_row, curr_cell, False)
+                    self.print_cell(
+                        curr_row, curr_cell, data, self.EXCOLORS[self.theme]
+                    )
                 if (curr_cell, curr_row) in self.maze_gen.btg.get_cells_42():
-                    self.print_42_cells(curr_row, curr_cell)
+                    self.print_cell(
+                        curr_row, curr_cell, data, self.FTCOLORS[self.theme]
+                    )
                 curr_cell += 1
             curr_row += 1
+
+    def make_path_image(self) -> None:
+        curr_col, curr_row = self.config.ENTRY
+        maze = Maze(self.maze, self.config)
+        data = self.m.mlx_get_data_addr(self.path_img_ptr)[0]
+        color = self.COLORS[self.theme]
+        data[:] = self.BLANKCOLOR * (len(self.data) // self.BYTES_PER_PIXEL)
+        for step in BFS.solve(maze, self.config.ENTRY, self.config.EXIT):
+            if step == Direction.UP:
+                curr_row -= 1
+            if step == Direction.RIGHT:
+                curr_col += 1
+            if step == Direction.DOWN:
+                curr_row += 1
+            if step == Direction.LEFT:
+                curr_col -= 1
+            if (curr_col, curr_row) == self.config.EXIT:
+                break
+            self.print_cell(curr_row, curr_col, data, color)
 
     def print_image(self) -> None:
         self.m.mlx_sync(self.mlx_ptr, self.m.SYNC_IMAGE_WRITABLE, self.img_ptr)
         self.data[:] = self.background_color * (
             len(self.data) // self.BYTES_PER_PIXEL
         )
-        self.make_image(self.maze)
+        self.make_image()
         self.m.mlx_put_image_to_window(
             self.mlx_ptr, self.win_ptr, self.img_ptr, 0, 0
         )
         self.m.mlx_put_image_to_window(
             self.mlx_ptr, self.win_ptr, self.entry_exit_img_ptr, 0, 0
         )
+        if self.isfinished is True and self.printpath is True:
+            self.m.mlx_put_image_to_window(
+                self.mlx_ptr, self.win_ptr, self.path_img_ptr, 0, 0
+            )
         self.m.mlx_string_put(
             self.mlx_ptr,
             self.win_ptr,
@@ -283,6 +306,9 @@ class GUI:
         self.m.mlx_loop_hook(self.mlx_ptr, self.frame, None)
         self.m.mlx_loop(self.mlx_ptr)
         self.m.mlx_destroy_image(self.mlx_ptr, self.img_ptr)
+        self.m.mlx_destroy_image(self.mlx_ptr, self.entry_exit_img_ptr)
+        self.m.mlx_destroy_image(self.mlx_ptr, self.path_img_ptr)
+
         self.m.mlx_destroy_window(self.mlx_ptr, self.win_ptr)
         self.m.mlx_release(self.mlx_ptr)
 
@@ -291,9 +317,13 @@ class GUI:
         self.maze_gen = MazeGenerators(
             maze_generator, maze_generator.get_maze_generator()
         )
+        self.printpath = False
 
     def toggle_path(self) -> None:
-        self.printpath = not self.printpath
+        if self.isfinished is True:
+            self.printpath = not self.printpath
+            self.make_path_image()
+            self.print_image()
 
     def change_wall_color(self) -> None:
         self.wall_color = self.COLORS[self.theme]
@@ -306,6 +336,9 @@ class GUI:
             self.theme = 0
         else:
             self.theme += 1
+
+        if self.isfinished is True:
+            self.make_path_image()
         self.change_background_color()
         self.change_wall_color()
         self.make_extry_exit_image()
