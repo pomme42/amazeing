@@ -1,8 +1,9 @@
 from typing import Any, Generator
 
+import mlx.Mlx as Mlx
+
 from amazeing import Cell, Direction
 from amazeing.maze_generation import BackTrackingGenerator
-from mlx import Mlx
 
 from .. import Config
 
