@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Optional
 
 from pydantic import (BaseModel, Field, ValidationError, field_validator,
                       model_validator)
@@ -11,6 +11,7 @@ class Config(BaseModel):
     EXIT: tuple[int, int]
     OUTPUT_FILE: str
     PERFECT: bool = False
+    SEED: Optional[str] = None
 
     @field_validator("ENTRY", "EXIT", mode="before")
     @classmethod
