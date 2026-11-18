@@ -18,6 +18,17 @@ class Direction(Enum):
             return "W"
         return "?"
 
+    def __getitem__(self, index: int) -> int:
+        if self == self.UP:
+            return (0, -1)[index]
+        if self == self.RIGHT:
+            return (1, 0)[index]
+        if self == self.DOWN:
+            return (0, 1)[index]
+        if self == self.LEFT:
+            return (-1, 0)[index]
+        return 0
+
 
 ALL_DIRECTIONS = [
     Direction.UP,
