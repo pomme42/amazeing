@@ -282,6 +282,7 @@ class GUI:
         self.m.mlx_loop_hook(self.mlx_ptr, self.frame, None)
         self.m.mlx_loop(self.mlx_ptr)
         self.m.mlx_destroy_image(self.mlx_ptr, self.img_ptr)
+        self.m.mlx_destroy_image(self.mlx_ptr, self.make_extry_exit_image)
         self.m.mlx_destroy_window(self.mlx_ptr, self.win_ptr)
         self.m.mlx_release(self.mlx_ptr)
 
