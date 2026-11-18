@@ -9,13 +9,13 @@ from amazeing.gui.gui import GUI
 
 def get_config(filename: str | None = None) -> Config:
     try:
-        return parse_file("config.txt")
+        return parse_file(filename or "config.txt")
     except ValidationError as e:
         print("failed to validate config:", file=sys.stderr)
         for error in e.errors():
             print(error["msg"], file=sys.stderr)
         exit(1)
-    except OSError as e:
+    except (OSError, SyntaxError) as e:
         print(f"error while trying to read the config: {e}", file=sys.stderr)
         exit(1)
 
