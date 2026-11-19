@@ -1,8 +1,9 @@
 from typing import Any, Generator
 
 from amazeing import Cell, Direction, Maze
-from amazeing.maze_generation import (BackTrackingGenerator, MazeGenerator,
-                                      PommeGenerator)
+# from amazeing.maze_generation import BackTrackingGenerator as BackTrackingGenerator
+from amazeing.maze_generation import MazeGenerator
+from amazeing.maze_generation import PommeGenerator as BackTrackingGenerator
 from amazeing.solving import BFS
 from mlx.mlx import Mlx
 
@@ -250,7 +251,10 @@ class GUI:
         data = self.m.mlx_get_data_addr(self.path_img_ptr)[0]
         color = self.COLORS[self.theme]
         data[:] = self.BLANKCOLOR * (len(self.data) // self.BYTES_PER_PIXEL)
-        for step in BFS.solve(maze, self.config.ENTRY, self.config.EXIT):
+        steps = BFS.solve(maze, self.config.ENTRY, self.config.EXIT)
+        if not steps:
+            return
+        for step in steps:
             if step == Direction.UP:
                 curr_row -= 1
             if step == Direction.RIGHT:
@@ -275,7 +279,7 @@ class GUI:
         self.m.mlx_put_image_to_window(
             self.mlx_ptr, self.win_ptr, self.entry_exit_img_ptr, 0, 0
         )
-        if self.isfinished is True and self.printpath is True:
+        if self.printpath is True:
             self.m.mlx_put_image_to_window(
                 self.mlx_ptr, self.win_ptr, self.path_img_ptr, 0, 0
             )
@@ -326,10 +330,9 @@ class GUI:
         self.printpath = False
 
     def toggle_path(self) -> None:
-        if self.isfinished is True:
-            self.printpath = not self.printpath
-            self.make_path_image()
-            self.print_image()
+        self.printpath = not self.printpath
+        self.make_path_image()
+        self.print_image()
 
     def change_wall_color(self) -> None:
         self.wall_color = self.COLORS[self.theme]
@@ -343,8 +346,7 @@ class GUI:
         else:
             self.theme += 1
 
-        if self.isfinished is True:
-            self.make_path_image()
+        self.make_path_image()
         self.change_background_color()
         self.change_wall_color()
         self.make_extry_exit_image()
