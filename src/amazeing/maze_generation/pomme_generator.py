@@ -1,17 +1,18 @@
 import random
-from typing import Generator
+from typing import Generator, TypeVar
 
 from ..cell import Cell
 from ..config import Config
 from ..direction import ALL_DIRECTIONS, Direction
 from .maze_generator import MazeGenerator
 
+T = TypeVar("T")
+MIN_SIZE = 3
+
 
 def merge_generators(
-    *generators: Generator[
-        tuple[tuple[int, int], Direction | None], None, None
-    ],
-) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+    *generators: Generator[T, None, None],
+) -> Generator[T, None, None]:
     for generator in generators:
         for value in generator:
             yield value
@@ -113,10 +114,44 @@ class PommeGenerator(MazeGenerator):
             )
         return merge_generators(*generators)
 
+    def merge_mazes(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        walls: list[tuple[tuple[int, int], Direction]] = []
+        if bottom - top >= MIN_SIZE and right - left >= MIN_SIZE:
+            # right wall of top left square
+            x = (left + right) // 2
+            y = random.randint(top, (top + bottom) // 2)
+            walls.append(((x, y), Direction.RIGHT))
+            # bottom wall of top left square
+            x = random.randint(left, (left + right) // 2)
+            y = (top + bottom) // 2
+            walls.append(((x, y), Direction.DOWN))
+            # left wall of bottom right square
+            x = (left + right) // 2 + 1
+            y = random.randint((top + bottom) // 2 + 1, bottom)
+            walls.append(((x, y), Direction.LEFT))
+            # top wall of bottom right square
+            x = random.randint((left + right) // 2 + 1, right)
+            y = (top + bottom) // 2 + 1
+            walls.append(((x, y), Direction.UP))
+        elif bottom - top >= MIN_SIZE:
+            # bottom wall of top square
+            x = random.randint(left, right)
+            y = (top + bottom) // 2
+            walls.append(((x, y), Direction.DOWN))
+        elif right - left >= MIN_SIZE:
+            # right wall of left square
+            x = (left + right) // 2
+            y = random.randint(top, bottom)
+            walls.append(((x, y), Direction.RIGHT))
+        for wall in walls:
+            self._open_wall(*wall)
+            yield wall
+
     def _get_maze_generator(
         self, top: int, bottom: int, left: int, right: int
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
-        MIN_SIZE = 3
         self.grid = [
             [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
             for _ in range(self.config.HEIGHT)
@@ -147,6 +182,7 @@ class PommeGenerator(MazeGenerator):
                     left,
                     ((left + right) // 2),
                 ),
+                self.merge_mazes(top, bottom, left, right),
             )
         elif bottom - top >= MIN_SIZE:
             return merge_generators(
@@ -162,6 +198,7 @@ class PommeGenerator(MazeGenerator):
                     left,
                     right,
                 ),
+                self.merge_mazes(top, bottom, left, right),
             )
         elif right - left >= MIN_SIZE:
             return merge_generators(
@@ -169,7 +206,7 @@ class PommeGenerator(MazeGenerator):
                     top,
                     bottom,
                     left,
-                    ((left + right) // 2) - 1,
+                    ((left + right) // 2) + 1,
                 ),
                 self._get_maze_generator(
                     top,
@@ -177,12 +214,14 @@ class PommeGenerator(MazeGenerator):
                     ((left + right) // 2),
                     right,
                 ),
+                self.merge_mazes(top, bottom, left, right),
             )
         return self._dfs(top, bottom, left, right)
 
     def get_maze_generator(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        random.seed(self.config.SEED)
         self.grid = [
             [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
             for _ in range(self.config.HEIGHT)
