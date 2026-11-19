@@ -1,4 +1,5 @@
 import queue
+from typing import Optional
 
 from ..direction import Direction
 from ..maze import Maze
@@ -13,7 +14,9 @@ class BFS(Solver):
         previous_node: dict[tuple[int, int], tuple[int, int]],
         start: tuple[int, int],
         end: tuple[int, int],
-    ) -> list[Direction]:
+    ) -> Optional[list[Direction]]:
+        if previous_node.get(end) is None:
+            return None
         directions: list[Direction] = []
         current_pos = end
         while current_pos != start:
@@ -28,7 +31,7 @@ class BFS(Solver):
     @classmethod
     def solve(
         cls, maze: Maze, start: tuple[int, int], end: tuple[int, int]
-    ) -> list[Direction]:
+    ) -> Optional[list[Direction]]:
         q: queue.Queue[tuple[tuple[int, int], int]] = queue.Queue()
         q.put((start, 0))
         costs: dict[tuple[int, int], int] = {}
