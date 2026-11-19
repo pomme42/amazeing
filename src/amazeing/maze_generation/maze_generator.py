@@ -16,10 +16,10 @@ class MazeGeneratorError(BaseException):
 
 
 MAZE_GENERATORS: list[Type[BaseMazeGenerator]] = [
-    WallPommeGenerator,
     PommeGenerator,
     BackTrackingGenerator,
     HuntKillGenerator,
+    WallPommeGenerator,
 ]
 
 
