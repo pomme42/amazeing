@@ -1,5 +1,5 @@
 import random
-from typing import Generator, TypeVar
+from typing import Generator, Optional, TypeVar
 
 from ..cell import Cell
 from ..config import Config
@@ -96,58 +96,110 @@ class PommeGenerator(MazeGenerator):
         self._open_wall(*wall)
         yield wall
 
+    def does_subsquare_contains_42(
+        self, top: int, bottom: int, left: int, right: int
+    ) -> bool:
+        cells_42 = self.config.get_cells_42()
+        for x in range(left, right + 1):
+            for y in range(top, bottom + 1):
+                if (x, y) in cells_42:
+                    return True
+        return False
+
     def _dfs(
         self, top: int, bottom: int, left: int, right: int
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         generators = [self.empty_square(top, bottom, left, right)]
-        if bottom - top == 2 and right - left == 2:
+        if self.does_subsquare_contains_42(top, bottom, left, right):
+            pass
+        elif bottom - top == 2 and right - left == 2:
             generators.append(
                 self.three_three_generator(top, bottom, left, right)
             )
-        if bottom - top == 2 and right - left == 1:
+        elif bottom - top == 2 and right - left == 1:
             generators.append(
                 self.three_two_generator(top, bottom, left, right)
             )
-        if bottom - top == 1 and right - left == 2:
+        elif bottom - top == 1 and right - left == 2:
             generators.append(
                 self.two_three_generator(top, bottom, left, right)
             )
         return merge_generators(*generators)
 
+    def get_wall_range(
+        self,
+        top: int,
+        bottom: int,
+        left: int,
+        right: int,
+        direction: Direction,
+    ) -> list[tuple[tuple[int, int], Direction]]:
+        walls = []
+        for y in range(top, bottom + 1):
+            for x in range(left, right + 1):
+                walls.append(((x, y), direction))
+        return list(filter(self._is_wall_valid_for_destruction, walls))
+
+    def get_random_wall_in_range(
+        self,
+        top: int,
+        bottom: int,
+        left: int,
+        right: int,
+        direction: Direction,
+    ) -> Optional[tuple[tuple[int, int], Direction]]:
+        walls = self.get_wall_range(top, bottom, left, right, direction)
+        if not walls:
+            return None
+        return random.choice(walls)
+
     def merge_mazes(
         self, top: int, bottom: int, left: int, right: int
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
-        walls: list[tuple[tuple[int, int], Direction]] = []
+        walls: list[Optional[tuple[tuple[int, int], Direction]]] = []
         if bottom - top >= MIN_SIZE and right - left >= MIN_SIZE:
             # right wall of top left square
             x = (left + right) // 2
-            y = random.randint(top, (top + bottom) // 2)
-            walls.append(((x, y), Direction.RIGHT))
+            wall = self.get_random_wall_in_range(
+                top, (top + bottom) // 2, x, x, Direction.RIGHT
+            )
+            walls.append(wall)
             # bottom wall of top left square
-            x = random.randint(left, (left + right) // 2)
             y = (top + bottom) // 2
-            walls.append(((x, y), Direction.DOWN))
+            wall = self.get_random_wall_in_range(
+                y, y, left, (left + right) // 2, Direction.DOWN
+            )
+            walls.append(wall)
             # left wall of bottom right square
             x = (left + right) // 2 + 1
-            y = random.randint((top + bottom) // 2 + 1, bottom)
-            walls.append(((x, y), Direction.LEFT))
+            wall = self.get_random_wall_in_range(
+                (top + bottom) // 2 + 1, bottom, x, x, Direction.LEFT
+            )
+            walls.append(wall)
             # top wall of bottom right square
-            x = random.randint((left + right) // 2 + 1, right)
             y = (top + bottom) // 2 + 1
-            walls.append(((x, y), Direction.UP))
+            wall = self.get_random_wall_in_range(
+                y, y, (left + right) // 2 + 1, right, Direction.UP
+            )
+            walls.append(wall)
         elif bottom - top >= MIN_SIZE:
             # bottom wall of top square
-            x = random.randint(left, right)
             y = (top + bottom) // 2
-            walls.append(((x, y), Direction.DOWN))
+            wall = self.get_random_wall_in_range(
+                y, y, left, right, Direction.DOWN
+            )
+            walls.append(wall)
         elif right - left >= MIN_SIZE:
             # right wall of left square
             x = (left + right) // 2
-            y = random.randint(top, bottom)
-            walls.append(((x, y), Direction.RIGHT))
+            wall = self.get_random_wall_in_range(
+                top, bottom, x, x, Direction.RIGHT
+            )
+            walls.append(wall)
         for wall in walls:
-            self._open_wall(*wall)
-            yield wall
+            if wall:
+                self._open_wall(*wall)
+                yield wall
 
     def _get_maze_generator(
         self, top: int, bottom: int, left: int, right: int
