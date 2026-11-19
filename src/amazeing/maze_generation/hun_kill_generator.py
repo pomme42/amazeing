@@ -23,7 +23,7 @@ class HuntKillGenerator(BaseMazeGenerator):
         return config.PERFECT
 
     def _hunt(
-        self, curr_x: int, curr_y: int
+        self, curr_x: int, curr_y: int, dir: Direction
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         # if dir == Direction.DOWN:
         #     self.grid[curr_y][curr_x] = (
@@ -35,10 +35,15 @@ class HuntKillGenerator(BaseMazeGenerator):
         #     )
         # yield ((curr_x, curr_y), dir)
         directions = [direction for direction in ALL_DIRECTIONS]
-        dir = Direction.UP
         i = 0
         temp_x = curr_x
         temp_y = curr_y
+        if (temp_x + dir[0], temp_y + dir[1]) in self.visited_squares:
+            return
+        self._open_wall((temp_x, temp_y), dir)
+        yield ((temp_x, temp_y), dir)
+        temp_y = temp_y + dir.value[1]
+        temp_x = temp_x + dir.value[0]
         while True:
             unable = 0
             for direction in directions:
@@ -57,9 +62,8 @@ class HuntKillGenerator(BaseMazeGenerator):
                     dir = direction
                     break
             if unable == 4:
-                return
+                break
             self._open_wall((temp_x, temp_y), direction)
-            print((temp_x, temp_y), direction, i)
             yield ((temp_x, temp_y), direction)
             temp_y = temp_y + dir.value[1]
             temp_x = temp_x + dir.value[0]
@@ -76,17 +80,65 @@ class HuntKillGenerator(BaseMazeGenerator):
                         curr_y != self.config.HEIGHT - 1
                         and self.grid[curr_y + 1][curr_x] == Cell.ALL_CLOSED
                     ):
-                        for event in self._hunt(curr_x, curr_y):
+                        for event in self._hunt(
+                            curr_x, curr_y, Direction.DOWN
+                        ):
                             yield event
                     if (
                         curr_x != self.config.WIDTH - 1
                         and self.grid[curr_y][curr_x + 1] == Cell.ALL_CLOSED
                     ):
-                        for event in self._hunt(curr_x, curr_y):
+                        for event in self._hunt(
+                            curr_x, curr_y, Direction.RIGHT
+                        ):
                             yield event
+        if len(self.visited_squares) != 0:
+            for event in self.release_walls():
+                yield event
+
+    def release_walls(
+        self,
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        x = (self.config.WIDTH - 1) // 2
+        y = (self.config.HEIGHT - 1) // 2
+        extra_cells = [
+            (x, y),
+            (x, y + 1),
+            (x, y + 2),
+            (x + 1, y - 1),
+            (x + 2, y - 1),
+            (x + 2, y + 1),
+            (x + 3, y + 1),
+        ]
+        self._open_wall(extra_cells[0], Direction.UP)
+        yield (extra_cells[0], Direction.UP)
+        self._open_wall(extra_cells[3], Direction.LEFT)
+        yield (extra_cells[3], Direction.LEFT)
+        self._open_wall(extra_cells[6], Direction.RIGHT)
+        yield (extra_cells[6], Direction.RIGHT)
+
+    def open_extra_cells_42(self) -> None:
+        x = (self.config.WIDTH - 1) // 2
+        y = (self.config.HEIGHT - 1) // 2
+        extra_cells = [
+            (x, y),
+            (x, y + 1),
+            (x, y + 2),
+            (x + 1, y - 1),
+            (x + 2, y - 1),
+            (x + 2, y + 1),
+            (x + 3, y + 1),
+        ]
+        self._open_wall(extra_cells[1], Direction.UP)
+        self._open_wall(extra_cells[2], Direction.UP)
+        self._open_wall(extra_cells[4], Direction.LEFT)
+        self._open_wall(extra_cells[5], Direction.RIGHT)
 
     def get_maze_generator(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        random.seed(self.config.SEED)
         self.visited_squares = set(self.config.get_cells_42())
+        if len(self.visited_squares) != 0:
+            self.open_extra_cells_42()
         return self._hnk()
