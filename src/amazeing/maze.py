@@ -6,7 +6,8 @@ from .direction import Direction
 
 class Maze(BaseMaze):
     def __init__(self, grid: list[list[Cell]], config: Config):
-        super().__init__(grid, config)
+        super().__init__(config)
+        self.grid = grid
         self.path: list[Direction] | None = None
 
     def get_neighbors(self, pos: tuple[int, int]) -> list[tuple[int, int]]:

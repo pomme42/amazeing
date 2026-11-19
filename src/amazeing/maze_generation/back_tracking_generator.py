@@ -4,20 +4,23 @@ from typing import Generator
 from ..cell import Cell
 from ..config import Config
 from ..direction import Direction
-from .maze_generator import MazeGenerator
+from .base_maze_generator import BaseMazeGenerator
 
 
-class BackTrackingGenerator(MazeGenerator):
+class BackTrackingGenerator(BaseMazeGenerator):
     def __init__(self, config: Config) -> None:
         if not self.is_valid_for_config(config):
             raise ValueError("maze generator not valid for config")
         self.config = config
-        self.grid: list[list[Cell]] = []
+        self.grid = [
+            [Cell.ALL_CLOSED for _ in range(config.WIDTH)]
+            for _ in range(config.HEIGHT)
+        ]
         self.visited_squares: set[tuple[int, int]] = set()
 
     @classmethod
     def is_valid_for_config(cls, config: Config) -> bool:
-        return True
+        return config.PERFECT
 
     def _dfs(
         self,
@@ -45,10 +48,6 @@ class BackTrackingGenerator(MazeGenerator):
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         random.seed(self.config.SEED)
         self.visited_squares = set(self.config.get_cells_42())
-        self.grid = [
-            [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
-            for _ in range(self.config.HEIGHT)
-        ]
         starting_x = random.randint(0, self.config.WIDTH - 1)
         starting_y = random.randint(0, self.config.HEIGHT - 1)
         while (starting_x, starting_y) in self.config.get_cells_42():

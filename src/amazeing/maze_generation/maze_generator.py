@@ -1,43 +1,63 @@
-import abc
 from collections import deque
-from typing import Generator
+from typing import Generator, Optional, Type
 
-from ..base_maze import BaseMaze
 from ..cell import Cell
 from ..config import Config
 from ..direction import Direction
 from ..maze import Maze
+from .back_tracking_generator import BackTrackingGenerator
+from .base_maze_generator import BaseMazeGenerator
+from .hun_kill_generator import HuntKillGenerator
+from .pomme_generator import PommeGenerator
 
 
-class MazeGenerator(BaseMaze, abc.ABC):
-    @abc.abstractmethod
+class MazeGeneratorError(BaseException):
+    pass
+
+
+MAZE_GENERATORS: list[Type[BaseMazeGenerator]] = [
+    PommeGenerator,
+    HuntKillGenerator,
+    BackTrackingGenerator,
+]
+
+
+class MazeGenerator(Maze):
+    def __init__(
+        self,
+        config: Config,
+        maze_generators: Optional[list[Type[BaseMazeGenerator]]] = None,
+    ) -> None:
+        self.config = config
+        self.maze_generators = maze_generators or MAZE_GENERATORS
+        self.grid = []
+
+    def _get_valid_maze_generator(self) -> Optional[Type[BaseMazeGenerator]]:
+        for generator in self.maze_generators:
+            if not generator.is_valid_for_config(self.config):
+                continue
+            return generator
+        return None
+
     def get_maze_generator(
         self,
-    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]: ...
-
-    @classmethod
-    @abc.abstractmethod
-    def is_valid_for_config(self, config: Config) -> bool: ...
-
-    def _open_wall(
-        self, pos: tuple[int, int], direction: Direction | None
-    ) -> None:
-        if direction is None:
-            return
-        if direction == Direction.UP:
-            self.grid[pos[1]][pos[0]] ^= Cell.NORTH_CLOSED
-            self.grid[pos[1] - 1][pos[0]] ^= Cell.SOUTH_CLOSED
-        elif direction == Direction.LEFT:
-            self.grid[pos[1]][pos[0]] ^= Cell.WEST_CLOSED
-            self.grid[pos[1]][pos[0] - 1] ^= Cell.EAST_CLOSED
-        elif direction == Direction.DOWN:
-            self.grid[pos[1]][pos[0]] ^= Cell.SOUTH_CLOSED
-            self.grid[pos[1] + 1][pos[0]] ^= Cell.NORTH_CLOSED
-        elif direction == Direction.RIGHT:
-            self.grid[pos[1]][pos[0]] ^= Cell.EAST_CLOSED
-            self.grid[pos[1]][pos[0] + 1] ^= Cell.WEST_CLOSED
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        generator = self._get_valid_maze_generator()
+        if not generator:
+            raise MazeGeneratorError(
+                "failed to find a fitting generator for the given config"
+            )
+        maze_generator = generator(self.config)
+        self.grid = maze_generator.grid
+        return maze_generator.get_maze_generator()
 
     def generate_maze(self) -> Maze:
-        maze_generator = self.get_maze_generator()
-        deque(maze_generator, maxlen=0)
-        return Maze(self.grid, self.config)
+        generator = self._get_valid_maze_generator()
+        if not generator:
+            raise MazeGeneratorError(
+                "failed to find a fitting generator for the given config"
+            )
+        maze_generator = generator(self.config)
+        deque(maze_generator.get_maze_generator(), maxlen=0)
+        self.grid = maze_generator.grid
+        return Maze(maze_generator.grid, maze_generator.config)

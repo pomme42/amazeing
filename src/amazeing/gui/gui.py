@@ -1,9 +1,7 @@
 from typing import Any, Generator
 
 from amazeing import Cell, Direction, Maze
-# from amazeing.maze_generation import BackTrackingGenerator as BackTrackingGenerator
 from amazeing.maze_generation import MazeGenerator
-from amazeing.maze_generation import PommeGenerator as BackTrackingGenerator
 from amazeing.solving import BFS
 from mlx.mlx import Mlx
 
@@ -13,10 +11,10 @@ from .. import Config
 class MazeGenerators:
     def __init__(
         self,
-        btg: MazeGenerator,
+        maze_generator: MazeGenerator,
         gen: Generator[tuple[tuple[int, int], Direction | None], None, None],
     ):
-        self.btg = btg
+        self.maze_generator = maze_generator
         self.gen = gen
 
 
@@ -238,7 +236,7 @@ class GUI:
                 if (
                     curr_cell,
                     curr_row,
-                ) in self.maze_gen.btg.config.get_cells_42():
+                ) in self.maze_gen.maze_generator.config.get_cells_42():
                     self.print_cell(
                         curr_row, curr_cell, data, self.FTCOLORS[self.theme]
                     )
@@ -295,7 +293,7 @@ class GUI:
             pass
 
     def frame(self, param: Any) -> None:
-        self.maze = self.maze_gen.btg.grid
+        self.maze = self.maze_gen.maze_generator.grid
         try:
             next(self.maze_gen.gen)
             self.isfinished = False
@@ -306,11 +304,11 @@ class GUI:
     def make_gui(self) -> None:
         self.m.mlx_hook(self.win_ptr, 33, 0, self.on_close, None)
         self.m.mlx_hook(self.win_ptr, 2, 1, self.button_pressed, None)
-        maze_generator = BackTrackingGenerator(self.config)
+        maze_generator = MazeGenerator(self.config)
         self.maze_gen = MazeGenerators(
             maze_generator, maze_generator.get_maze_generator()
         )
-        self.maze = self.maze_gen.btg.grid
+        self.maze = self.maze_gen.maze_generator.grid
         self.make_extry_exit_image()
         self.m.mlx_loop_hook(self.mlx_ptr, self.frame, None)
         self.m.mlx_loop(self.mlx_ptr)
@@ -323,7 +321,7 @@ class GUI:
 
     def reset_seed(self) -> None:
         self.config.regenerate_seed()
-        maze_generator = BackTrackingGenerator(self.config)
+        maze_generator = MazeGenerator(self.config)
         self.maze_gen = MazeGenerators(
             maze_generator, maze_generator.get_maze_generator()
         )

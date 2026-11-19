@@ -4,7 +4,7 @@ from typing import Generator, Optional, TypeVar
 from ..cell import Cell
 from ..config import Config
 from ..direction import ALL_DIRECTIONS, Direction
-from .maze_generator import MazeGenerator
+from .base_maze_generator import BaseMazeGenerator
 
 T = TypeVar("T")
 MIN_SIZE = 3
@@ -18,14 +18,14 @@ def merge_generators(
             yield value
 
 
-class PommeGenerator(MazeGenerator):
+class PommeGenerator(BaseMazeGenerator):
     def __init__(self, config: Config) -> None:
         if not self.is_valid_for_config(config):
             raise ValueError("maze generator not valid for config")
         self.config = config
         self.grid = [
-            [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
-            for _ in range(self.config.HEIGHT)
+            [Cell.ALL_CLOSED for _ in range(config.WIDTH)]
+            for _ in range(config.HEIGHT)
         ]
 
     def _is_wall_valid_for_destruction(
@@ -204,10 +204,6 @@ class PommeGenerator(MazeGenerator):
     def _get_maze_generator(
         self, top: int, bottom: int, left: int, right: int
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
-        self.grid = [
-            [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
-            for _ in range(self.config.HEIGHT)
-        ]
         if bottom - top >= MIN_SIZE and right - left >= MIN_SIZE:
             return merge_generators(
                 self._get_maze_generator(
@@ -290,10 +286,6 @@ class PommeGenerator(MazeGenerator):
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         random.seed(self.config.SEED)
-        self.grid = [
-            [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
-            for _ in range(self.config.HEIGHT)
-        ]
         base_maze_generator = self._get_maze_generator(
             0,
             self.config.HEIGHT - 1,
@@ -306,4 +298,4 @@ class PommeGenerator(MazeGenerator):
 
     @classmethod
     def is_valid_for_config(self, config: Config) -> bool:
-        return True
+        return not config.PERFECT

@@ -7,8 +7,11 @@ from .direction import ALL_DIRECTIONS, Direction
 
 
 class BaseMaze(abc.ABC):
-    def __init__(self, grid: list[list[Cell]], config: Config):
-        self.grid = grid
+    def __init__(self, config: Config):
+        self.grid = [
+            [Cell.ALL_CLOSED for _ in range(config.WIDTH)]
+            for _ in range(config.HEIGHT)
+        ]
         self.config = config
 
     def is_direction_available(

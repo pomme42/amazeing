@@ -3,21 +3,24 @@ from typing import Generator
 
 from ..cell import Cell
 from ..config import Config
-from ..direction import Direction, ALL_DIRECTIONS
-from .maze_generator import MazeGenerator
+from ..direction import ALL_DIRECTIONS, Direction
+from .base_maze_generator import BaseMazeGenerator
 
 
-class HuntKillGenerator(MazeGenerator):
+class HuntKillGenerator(BaseMazeGenerator):
     def __init__(self, config: Config) -> None:
         if not self.is_valid_for_config(config):
             raise ValueError("maze generator not valid for config")
         self.config = config
-        self.grid: list[list[Cell]] = []
+        self.grid = [
+            [Cell.ALL_CLOSED for _ in range(config.WIDTH)]
+            for _ in range(config.HEIGHT)
+        ]
         self.visited_squares: set[tuple[int, int]] = set()
 
     @classmethod
     def is_valid_for_config(cls, config: Config) -> bool:
-        return True
+        return config.PERFECT
 
     def _hunt(
         self, curr_x: int, curr_y: int
@@ -31,13 +34,14 @@ class HuntKillGenerator(MazeGenerator):
         #         self.grid[curr_y][curr_x] & Cell.EAST_OPEN
         #     )
         # yield ((curr_x, curr_y), dir)
+        directions = [direction for direction in ALL_DIRECTIONS]
         dir = Direction.UP
         i = 0
         temp_x = curr_x
         temp_y = curr_y
         while True:
             unable = 0
-            for direction in ALL_DIRECTIONS:
+            for direction in directions:
                 if (
                     temp_y + direction.value[1] >= self.config.HEIGHT
                     or temp_y + direction.value[1] <= -1
@@ -59,7 +63,7 @@ class HuntKillGenerator(MazeGenerator):
             yield ((temp_x, temp_y), direction)
             temp_y = temp_y + dir.value[1]
             temp_x = temp_x + dir.value[0]
-            direction = random.shuffle(ALL_DIRECTIONS)
+            random.shuffle(directions)
             i += 1
 
     def _hnk(
@@ -85,8 +89,4 @@ class HuntKillGenerator(MazeGenerator):
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         self.visited_squares = set(self.config.get_cells_42())
-        self.grid = [
-            [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
-            for _ in range(self.config.HEIGHT)
-        ]
         return self._hnk()
