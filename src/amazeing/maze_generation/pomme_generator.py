@@ -270,6 +270,22 @@ class PommeGenerator(MazeGenerator):
             )
         return self._dfs(top, bottom, left, right)
 
+    def dumb_remove_deadends(
+        self,
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        for y, row in enumerate(self.grid):
+            for x, cell in enumerate(row):
+                if cell.bit_count() < 3:
+                    continue
+                for direction in ALL_DIRECTIONS:
+                    wall = ((x, y), direction)
+                    if (
+                        self._is_wall_valid_for_destruction(wall)
+                        and cell.bit_count() >= 3
+                    ):
+                        self._open_wall(*wall)
+                        yield wall
+
     def get_maze_generator(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
@@ -278,11 +294,14 @@ class PommeGenerator(MazeGenerator):
             [Cell.ALL_CLOSED for _ in range(self.config.WIDTH)]
             for _ in range(self.config.HEIGHT)
         ]
-        return self._get_maze_generator(
+        base_maze_generator = self._get_maze_generator(
             0,
             self.config.HEIGHT - 1,
             0,
             self.config.WIDTH - 1,
+        )
+        return merge_generators(
+            base_maze_generator, self.dumb_remove_deadends()
         )
 
     @classmethod
