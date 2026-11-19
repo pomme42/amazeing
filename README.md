@@ -23,7 +23,7 @@ ENTRY | Entry coordinates (x, y) | ENTRY=0,0
 EXIT | Exit coordinates (x,y) | EXIT=4,4
 OUTPUT_FILE | Output filename | OUTPUT_FILE=maze.txt
 PERFECT | is the maze perfect? | PERFECT=True
-SEED | randomness seed | SEED=12345
+SEED | randomness seed | SEED=1234567
 ALGORITHM | Which algorithm to use | ALGORITHM=BT
 
 The algorithms that are usable are: BT, HK
