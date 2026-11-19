@@ -2,8 +2,13 @@ import random
 import sys
 from typing import Any, Optional
 
-from pydantic import (BaseModel, Field, ValidationError, field_validator,
-                      model_validator)
+from pydantic import (
+    BaseModel,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 
 def generate_seed() -> str:
@@ -18,6 +23,7 @@ class Config(BaseModel):
     OUTPUT_FILE: str
     PERFECT: bool = False
     SEED: Optional[str] = generate_seed()
+    INSTANT: bool = False
 
     @field_validator("ENTRY", "EXIT", mode="before")
     @classmethod

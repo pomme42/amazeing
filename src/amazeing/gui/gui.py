@@ -20,12 +20,11 @@ class MazeGenerators:
 
 class GUI:
     BYTES_PER_PIXEL = 4
-    WIDTH = 1000
-    HEIGHT = 1000
+    WIDTH = 1600
+    HEIGHT = 1600
     EXTRA_BUTTON_SPACE = 200
     THICKNESS = 3
     BLANKCOLOR = b"\x00\x00\x00\x00"
-    CELL_OFFSET = 10
     COLORS = [
         b"\xa9\xd4\x00\xff",
         b"\xff\x55\x55\xff",
@@ -83,6 +82,7 @@ class GUI:
         self.config = config
         self.isfinished = False
         self.printpath = False
+        self.CELL_OFFSET = min(self.wall_length // 5, self.wall_width // 5)
 
     @classmethod
     def get_maze_size(cls, width: int, height: int) -> tuple[int, int]:
@@ -284,7 +284,7 @@ class GUI:
         self.m.mlx_string_put(
             self.mlx_ptr,
             self.win_ptr,
-            200,
+            self.WIDTH // 2 - 300,
             self.HEIGHT + self.EXTRA_BUTTON_SPACE // 2,
             int.from_bytes(self.wall_color[:-1], "big"),
             "1: reset     2: toggle path     3: toggle theme     5: quit",
@@ -295,8 +295,14 @@ class GUI:
     def frame(self, param: Any) -> None:
         self.maze = self.maze_gen.maze_generator.grid
         try:
-            next(self.maze_gen.gen)
-            self.isfinished = False
+            if self.config.INSTANT is False:
+                next(self.maze_gen.gen)
+                self.isfinished = False
+            elif self.config.INSTANT is True and self.isfinished is True:
+                raise StopIteration("Already generated Maze")
+            else:
+                self.maze = self.maze_gen.maze_generator.generate_maze().grid
+                self.isfinished = True
             self.print_image()
         except StopIteration:
             self.isfinished = True
@@ -326,6 +332,7 @@ class GUI:
             maze_generator, maze_generator.get_maze_generator()
         )
         self.printpath = False
+        self.isfinished = False
 
     def toggle_path(self) -> None:
         self.printpath = not self.printpath
