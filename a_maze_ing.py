@@ -1,8 +1,8 @@
 import sys
 from typing import Optional
 
+from main import get_config
 from src import Config, Maze, MazeGenerator, StandardExport
-from src.main import get_config
 
 
 def get_config_filename() -> Optional[str]:

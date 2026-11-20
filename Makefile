@@ -16,9 +16,9 @@ clean:
 	find ./src -depth -name ".mypy_cache" -exec rm -r "{}" \;
 
 lint:
-	flake8 $(SRC)
-	mypy $(SRC) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	flake8 $(SRC) $(ENTRYPOINT)
+	mypy $(SRC) $(ENTRYPOINT) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	flake8 $(SRC)
-	mypy $(SRC) --strict
+	flake8 $(SRC) $(ENTRYPOINT)
+	mypy $(SRC) $(ENTRYPOINT) --strict
