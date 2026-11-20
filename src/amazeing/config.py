@@ -1,18 +1,40 @@
 import random
 import sys
+from functools import cache
 from typing import Any, Optional
 
-from pydantic import (
-    BaseModel,
-    Field,
-    ValidationError,
-    field_validator,
-    model_validator,
-)
+from pydantic import (BaseModel, Field, ValidationError, field_validator,
+                      model_validator)
 
 
 def generate_seed() -> str:
     return "".join(random.choices("0123456789", k=20))
+
+
+@cache
+def get_cells_42_helper(width: int, height: int) -> list[tuple[int, int]]:
+    x = (width - 1) // 2
+    y = (height - 1) // 2
+    return [
+        (x - 1, y),
+        (x - 2, y),
+        (x - 3, y),
+        (x + 1, y),
+        (x + 2, y),
+        (x + 3, y),
+        (x - 1, y + 1),
+        (x - 1, y + 2),
+        (x - 3, y - 1),
+        (x - 3, y - 2),
+        (x + 1, y + 1),
+        (x + 1, y + 2),
+        (x + 2, y + 2),
+        (x + 3, y + 2),
+        (x + 3, y - 1),
+        (x + 1, y - 2),
+        (x + 2, y - 2),
+        (x + 3, y - 2),
+    ]
 
 
 class Config(BaseModel):
@@ -87,28 +109,7 @@ class Config(BaseModel):
             )
 
     def __get_cells_42(self) -> list[tuple[int, int]]:
-        x = (self.WIDTH - 1) // 2
-        y = (self.HEIGHT - 1) // 2
-        return [
-            (x - 1, y),
-            (x - 2, y),
-            (x - 3, y),
-            (x + 1, y),
-            (x + 2, y),
-            (x + 3, y),
-            (x - 1, y + 1),
-            (x - 1, y + 2),
-            (x - 3, y - 1),
-            (x - 3, y - 2),
-            (x + 1, y + 1),
-            (x + 1, y + 2),
-            (x + 2, y + 2),
-            (x + 3, y + 2),
-            (x + 3, y - 1),
-            (x + 1, y - 2),
-            (x + 2, y - 2),
-            (x + 3, y - 2),
-        ]
+        return get_cells_42_helper(self.WIDTH, self.HEIGHT)
 
     def is_entry_in_42(self) -> bool:
         return self.ENTRY in self.__get_cells_42()
