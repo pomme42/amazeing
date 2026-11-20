@@ -4,8 +4,13 @@ from enum import Enum
 from functools import cache
 from typing import Any, Optional
 
-from pydantic import (BaseModel, Field, ValidationError, field_validator,
-                      model_validator)
+from pydantic import (
+    BaseModel,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 
 def generate_seed() -> str:
@@ -55,6 +60,7 @@ class Config(BaseModel):
     SEED: Optional[str] = generate_seed()
     INSTANT: bool = False
     ALGORITHM: Optional[Algorithm | list[Algorithm]] = None
+    FAST: bool = False
 
     @field_validator("ALGORITHM", mode="before")
     @classmethod

@@ -1,9 +1,10 @@
 WIDTH=100
 HEIGHT=100
 ENTRY=0,0
-EXIT=49,52
+EXIT=90,90
 OUTPUT_FILE=maze.txt
 PERFECT=False
 SEED=1234567
 INSTANT=False
 ALGORITHM = huntkill, backtracking, wallpomme, pomme
+FAST=True

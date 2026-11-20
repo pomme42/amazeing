@@ -83,15 +83,21 @@ class GUI:
         self.isfinished = False
         self.printpath = False
         self.CELL_OFFSET = min(self.wall_length // 5, self.wall_width // 5)
+        self.b_print_full_image = True
 
     @classmethod
     def get_maze_size(cls, width: int, height: int) -> tuple[int, int]:
+        """
+        Calculates how high and wide a cell is,
+        based on the window size and the amount of cells
+        """
         width_wall = cls.WIDTH // width
         height_wall = cls.HEIGHT // height
         return (width_wall, height_wall)
 
     @classmethod
     def init_mlx(cls) -> tuple[Mlx, Any, Any, Any, Any, Any, memoryview]:
+        """Initializes all neccessary mlx pointers and returns them"""
         m = Mlx()
 
         mlx_ptr = m.mlx_init()
@@ -123,10 +129,12 @@ class GUI:
         )
 
     def print_north_wall(
-        self,
-        curr_row: int,
-        curr_cell: int,
+        self, curr_row: int, curr_cell: int, color: bytes, is_break: bool
     ) -> None:
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall north of the given position
+        """
         for curr_line in range(self.THICKNESS):
             offset = (
                 curr_line * self.WIDTH
@@ -134,13 +142,21 @@ class GUI:
                 + curr_cell * self.wall_width
             ) * self.BYTES_PER_PIXEL
             offset_end = offset + self.wall_width * self.BYTES_PER_PIXEL
-            self.data[offset:offset_end] = self.wall_color * self.wall_width
+            if is_break is True:
+                offset += self.THICKNESS * self.BYTES_PER_PIXEL
+                offset_end -= self.THICKNESS * self.BYTES_PER_PIXEL
+                color_bytes = color * (self.wall_width - self.THICKNESS * 2)
+            else:
+                color_bytes = color * self.wall_width
+            self.data[offset:offset_end] = color_bytes
 
     def print_south_wall(
-        self,
-        curr_row: int,
-        curr_cell: int,
+        self, curr_row: int, curr_cell: int, color: bytes, is_break: bool
     ) -> None:
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall south of the given position
+        """
         for curr_line in range(1, self.THICKNESS + 1):
             offset = (
                 curr_line * self.WIDTH * -1
@@ -148,41 +164,60 @@ class GUI:
                 + curr_cell * self.wall_width
             ) * self.BYTES_PER_PIXEL
             offset_end = offset + self.wall_width * self.BYTES_PER_PIXEL
-            self.data[offset:offset_end] = self.wall_color * self.wall_width
+            if is_break is True:
+                offset += self.THICKNESS * self.BYTES_PER_PIXEL
+                offset_end -= self.THICKNESS * self.BYTES_PER_PIXEL
+                color_bytes = color * (self.wall_width - self.THICKNESS * 2)
+            else:
+                color_bytes = color * self.wall_width
+            self.data[offset:offset_end] = color_bytes
 
     def print_west_wall(
-        self,
-        curr_row: int,
-        curr_cell: int,
+        self, curr_row: int, curr_cell: int, color: bytes, is_break: bool
     ) -> None:
-        for height in range(
-            (curr_row * self.wall_length),
-            (curr_row * self.wall_length + self.wall_length),
-        ):
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall west of the given position
+        """
+        height_begin = curr_row * self.wall_length
+        height_end = curr_row * self.wall_length + self.wall_length
+        if is_break is True:
+            height_begin += self.THICKNESS
+            height_end -= self.THICKNESS
+        for height in range(height_begin, height_end):
             offset = (
                 height * self.WIDTH + curr_cell * self.wall_width
             ) * self.BYTES_PER_PIXEL
             offset_end = offset + self.THICKNESS * self.BYTES_PER_PIXEL
-            self.data[offset:offset_end] = self.wall_color * self.THICKNESS
+            self.data[offset:offset_end] = color * self.THICKNESS
 
     def print_east_wall(
-        self,
-        curr_row: int,
-        curr_cell: int,
+        self, curr_row: int, curr_cell: int, color: bytes, is_break: bool
     ) -> None:
-        for height in range(
-            (curr_row * self.wall_length),
-            (curr_row * self.wall_length + self.wall_length),
-        ):
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall east of the given position
+        """
+        height_begin = curr_row * self.wall_length
+        height_end = curr_row * self.wall_length + self.wall_length
+        if is_break is True:
+            height_begin += self.THICKNESS
+            height_end -= self.THICKNESS
+        for height in range(height_begin, height_end):
             offset = (
                 height * self.WIDTH + (curr_cell + 1) * self.wall_width
             ) * self.BYTES_PER_PIXEL
             offset_begin = offset - self.THICKNESS * self.BYTES_PER_PIXEL
-            self.data[offset_begin:offset] = self.wall_color * self.THICKNESS
+            self.data[offset_begin:offset] = color * self.THICKNESS
 
     def print_cell(
         self, curr_row: int, curr_cell: int, data: memoryview, color: bytes
     ) -> None:
+        """
+        Takes a cell's position the data to write to and the color
+        and sets the given data to have a solid filled in cell
+        at the given position
+        """
         for height in range(
             (curr_row * self.wall_length) + self.CELL_OFFSET,
             (curr_row * self.wall_length + self.wall_length)
@@ -203,23 +238,38 @@ class GUI:
             )
 
     def make_image(self) -> None:
+        """
+        Goes through the entire maze grid and sets walls wherever necessary
+        """
         curr_row = 0
         for row in self.maze:
             curr_cell = 0
             for cell in row:
                 if cell & Cell.NORTH_CLOSED:
-                    self.print_north_wall(curr_row, curr_cell)
+                    self.print_north_wall(
+                        curr_row, curr_cell, self.wall_color, False
+                    )
                 if cell & Cell.SOUTH_CLOSED:
-                    self.print_south_wall(curr_row, curr_cell)
+                    self.print_south_wall(
+                        curr_row, curr_cell, self.wall_color, False
+                    )
                 if cell & Cell.WEST_CLOSED:
-                    self.print_west_wall(curr_row, curr_cell)
+                    self.print_west_wall(
+                        curr_row, curr_cell, self.wall_color, False
+                    )
                 if cell & Cell.EAST_CLOSED:
-                    self.print_east_wall(curr_row, curr_cell)
+                    self.print_east_wall(
+                        curr_row, curr_cell, self.wall_color, False
+                    )
 
                 curr_cell += 1
             curr_row += 1
 
     def make_extry_exit_image(self) -> None:
+        """
+        Goes through the entire maze grid and fills the entry point,
+        exit point and 42 cells.
+        """
         curr_row = 0
         data = self.m.mlx_get_data_addr(self.entry_exit_img_ptr)[0]
         for row in self.maze:
@@ -244,6 +294,10 @@ class GUI:
             curr_row += 1
 
     def make_path_image(self) -> None:
+        """
+        Starts at the entry point and ends at the exit point,
+        printing cells along the path between them
+        """
         curr_col, curr_row = self.config.ENTRY
         maze = Maze(self.maze, self.config)
         data = self.m.mlx_get_data_addr(self.path_img_ptr)[0]
@@ -265,12 +319,61 @@ class GUI:
                 break
             self.print_cell(curr_row, curr_col, data, color)
 
-    def print_image(self) -> None:
+    def break_wall(
+        self, next_dir: tuple[tuple[int, int], Direction | None]
+    ) -> None:
+        coords = next_dir[0]
+        direction = next_dir[1]
+        if direction == Direction.UP:
+            self.print_north_wall(
+                coords[1], coords[0], self.background_color, True
+            )
+            self.print_south_wall(
+                coords[1] - 1, coords[0], self.background_color, True
+            )
+        if direction == Direction.DOWN:
+            self.print_south_wall(
+                coords[1], coords[0], self.background_color, True
+            )
+            self.print_north_wall(
+                coords[1] + 1, coords[0], self.background_color, True
+            )
+        if direction == Direction.LEFT:
+            self.print_west_wall(
+                coords[1], coords[0], self.background_color, True
+            )
+            self.print_east_wall(
+                coords[1], coords[0] - 1, self.background_color, True
+            )
+        if direction == Direction.RIGHT:
+            self.print_east_wall(
+                coords[1], coords[0], self.background_color, True
+            )
+            self.print_west_wall(
+                coords[1], coords[0] + 1, self.background_color, True
+            )
+
+    def print_image(
+        self, next_dir: tuple[tuple[int, int], Direction | None] | None
+    ) -> None:
+        """
+        Main printing function.
+        Puts every image printed onto the window to display.
+        """
         self.m.mlx_sync(self.mlx_ptr, self.m.SYNC_IMAGE_WRITABLE, self.img_ptr)
-        self.data[:] = self.background_color * (
-            len(self.data) // self.BYTES_PER_PIXEL
-        )
-        self.make_image()
+        if self.config.FAST is True:
+            if self.b_print_full_image is True:
+                self.data[:] = self.background_color * (
+                    len(self.data) // self.BYTES_PER_PIXEL
+                )
+                self.make_image()
+            if next_dir is not None:
+                self.break_wall(next_dir)
+        else:
+            self.data[:] = self.background_color * (
+                len(self.data) // self.BYTES_PER_PIXEL
+            )
+            self.make_image()
         self.m.mlx_put_image_to_window(
             self.mlx_ptr, self.win_ptr, self.img_ptr, 0, 0
         )
@@ -289,25 +392,35 @@ class GUI:
             int.from_bytes(self.wall_color[:-1], "big"),
             "1: reset     2: toggle path     3: toggle theme     5: quit",
         )
-        if self.isfinished is True and self.printpath is True:
-            pass
 
     def frame(self, param: Any) -> None:
+        """
+        Calls the correct printing function depending on whether there should
+        be animation or it should print instantly.
+        Is called repeatedly by the mlx_loop.
+        """
         self.maze = self.maze_gen.maze_generator.grid
         try:
             if self.config.INSTANT is False:
-                next(self.maze_gen.gen)
+                next_dir = next(self.maze_gen.gen)
                 self.isfinished = False
+                self.print_image(next_dir)
+                self.b_print_full_image = False
             elif self.config.INSTANT is True and self.isfinished is True:
                 raise StopIteration("Already generated Maze")
             else:
                 self.maze = self.maze_gen.maze_generator.generate_maze().grid
                 self.isfinished = True
-            self.print_image()
+
         except StopIteration:
             self.isfinished = True
 
     def make_gui(self) -> None:
+        """
+        Main function. Sets up the mlx_loop with every command and
+        starts the loop here. When the loop exits,
+        destroys and realeses all ptrs.
+        """
         self.m.mlx_hook(self.win_ptr, 33, 0, self.on_close, None)
         self.m.mlx_hook(self.win_ptr, 2, 1, self.button_pressed, None)
         maze_generator = MazeGenerator(self.config)
@@ -326,6 +439,9 @@ class GUI:
         self.m.mlx_release(self.mlx_ptr)
 
     def reset_seed(self) -> None:
+        """
+        Makes a new seed and generates a new maze based on that.
+        """
         self.config.regenerate_seed()
         maze_generator = MazeGenerator(self.config)
         self.maze_gen = MazeGenerators(
@@ -333,11 +449,16 @@ class GUI:
         )
         self.printpath = False
         self.isfinished = False
+        self.b_print_full_image = True
 
     def toggle_path(self) -> None:
+        """
+        Toggles the solved path on and off
+        """
         self.printpath = not self.printpath
+        self.b_print_full_image = True
         self.make_path_image()
-        self.print_image()
+        self.print_image(None)
 
     def change_wall_color(self) -> None:
         self.wall_color = self.COLORS[self.theme]
@@ -346,6 +467,9 @@ class GUI:
         self.background_color = self.BGCOLORS[self.theme]
 
     def change_theme(self) -> None:
+        """
+        Toggles through every color theme
+        """
         if self.theme == 4:
             self.theme = 0
         else:
@@ -355,9 +479,13 @@ class GUI:
         self.change_background_color()
         self.change_wall_color()
         self.make_extry_exit_image()
-        self.print_image()
+        self.b_print_full_image = True
+        self.print_image(None)
 
     def button_pressed(self, keycode: int, param: Any) -> None:
+        """
+        Depending on which button is pressed do a different function
+        """
         if keycode == 51:  # 3
             self.change_theme()
         if keycode == 53:  # 5
