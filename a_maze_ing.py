@@ -1,8 +1,23 @@
 import sys
 from typing import Optional
 
-from main import get_config
-from src import Config, Maze, MazeGenerator, StandardExport
+from pydantic import ValidationError
+
+from src import Config, Maze, MazeGenerator, StandardExport, parse_file
+from src.amazeing.gui.gui import GUI
+
+
+def get_config(filename: str | None = None) -> Config:
+    try:
+        return parse_file(filename or "config.txt")
+    except ValidationError as e:
+        print("failed to validate config:", file=sys.stderr)
+        for error in e.errors():
+            print(error["msg"], file=sys.stderr)
+        exit(1)
+    except (OSError, SyntaxError) as e:
+        print(f"error while trying to read the config: {e}", file=sys.stderr)
+        exit(1)
 
 
 def get_config_filename() -> Optional[str]:
@@ -32,9 +47,15 @@ def export(maze: Maze) -> None:
 
 
 def main() -> None:
-    config = get_config(get_config_filename())
-    maze = get_maze(config)
-    export(maze)
+    try:
+        config = get_config()
+        maze = get_maze(config)
+        export(maze)
+        gui = GUI(config)
+        gui.make_gui()
+    except Exception as e:
+        print(e, file=sys.stderr)
+        exit(1)
 
 
 if __name__ == "__main__":
