@@ -34,10 +34,9 @@ class BackTrackingGenerator(BaseMazeGenerator):
                 continue
             self.visited_squares.add(pos)
             if direction:
-                self._open_wall(
-                    pos, Direction((-direction.value[0], -direction.value[1]))
-                )
-            yield (pos, direction)
+                wall = (pos, Direction((-direction[0], -direction[1])))
+                self._open_wall(*wall)
+                yield (wall)
             for direction in self._get_random_directions():
                 x = pos[0] + direction.value[0]
                 y = pos[1] + direction.value[1]
