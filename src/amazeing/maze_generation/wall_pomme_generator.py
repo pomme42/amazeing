@@ -1,13 +1,10 @@
 import queue
 import random
 from math import ceil, floor
-from typing import Generator, Optional, TypeVar
+from typing import Generator, TypeVar
 
-from ..cell import Cell
-from ..config import Config
 from ..direction import ALL_DIRECTIONS, Direction
 from ..maze import Maze
-from ..solving.bfs import BFS
 from .pomme_generator import PommeGenerator
 
 T = TypeVar("T")
