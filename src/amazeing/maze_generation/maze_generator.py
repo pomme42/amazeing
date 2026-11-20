@@ -1,7 +1,7 @@
 from collections import deque
 from typing import Generator, Optional, Type
 
-from ..config import Config
+from ..config import Algorithm, Config
 from ..direction import Direction
 from ..maze import Maze
 from .back_tracking_generator import BackTrackingGenerator
@@ -11,7 +11,7 @@ from .pomme_generator import PommeGenerator
 from .wall_pomme_generator import WallPommeGenerator
 
 
-class MazeGeneratorError(BaseException):
+class MazeGeneratorError(Exception):
     pass
 
 
@@ -23,6 +23,17 @@ MAZE_GENERATORS: list[Type[BaseMazeGenerator]] = [
 ]
 
 
+def algorithm_to_generator(algorithm: Algorithm) -> type[BaseMazeGenerator]:
+    if algorithm == Algorithm.HUNTKILL:
+        return HuntKillGenerator
+    if algorithm == Algorithm.BACKTRACKING:
+        return BackTrackingGenerator
+    if algorithm == Algorithm.POMME:
+        return PommeGenerator
+    else:
+        return WallPommeGenerator
+
+
 class MazeGenerator(Maze):
     def __init__(
         self,
@@ -30,7 +41,17 @@ class MazeGenerator(Maze):
         maze_generators: Optional[list[Type[BaseMazeGenerator]]] = None,
     ) -> None:
         self.config = config
-        self.maze_generators = maze_generators or MAZE_GENERATORS
+        if type(config.ALGORITHM) is Algorithm:
+            self.maze_generators = [algorithm_to_generator(config.ALGORITHM)]
+        elif type(config.ALGORITHM) is list:
+            self.maze_generators = list(
+                map(
+                    algorithm_to_generator,
+                    config.ALGORITHM,
+                )
+            )
+        else:
+            self.maze_generators = maze_generators or MAZE_GENERATORS
         self.grid = []
 
     def _get_valid_maze_generator(self) -> Optional[Type[BaseMazeGenerator]]:

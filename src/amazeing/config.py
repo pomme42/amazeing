@@ -1,5 +1,6 @@
 import random
 import sys
+from enum import Enum
 from functools import cache
 from typing import Any, Optional
 
@@ -37,6 +38,13 @@ def get_cells_42_helper(width: int, height: int) -> list[tuple[int, int]]:
     ]
 
 
+class Algorithm(Enum):
+    HUNTKILL = "huntkill"
+    BACKTRACKING = "backtracking"
+    POMME = "pomme"
+    WALLPOMME = "wallpomme"
+
+
 class Config(BaseModel):
     WIDTH: int = Field(ge=1)
     HEIGHT: int = Field(ge=1)
@@ -46,6 +54,16 @@ class Config(BaseModel):
     PERFECT: bool = False
     SEED: Optional[str] = generate_seed()
     INSTANT: bool = False
+    ALGORITHM: Optional[Algorithm | list[Algorithm]] = None
+
+    @field_validator("ALGORITHM", mode="before")
+    @classmethod
+    def check_algorithm(cls, data: Any) -> Any:
+        if type(data) is str and "," in data:
+            return map(lambda x: x.strip().lower(), data.split(","))
+        elif type(data) is str:
+            return data.strip().lower()
+        return data
 
     @field_validator("ENTRY", "EXIT", mode="before")
     @classmethod
