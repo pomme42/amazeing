@@ -1,5 +1,7 @@
-from typing import Protocol
+from typing import Any, Protocol
+
+from ..maze import Maze
 
 
 class Export(Protocol):
-    pass
+    def export(self, maze: Maze) -> Any: ...

@@ -2,9 +2,8 @@ import sys
 
 from pydantic import ValidationError
 
-from amazeing import parse_file
-from amazeing.config import Config
-from amazeing.gui.gui import GUI
+from src import Config, parse_file
+from src.amazeing.gui.gui import GUI
 
 
 def get_config(filename: str | None = None) -> Config:

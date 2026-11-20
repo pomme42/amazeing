@@ -1,10 +1,8 @@
 import sys
 from typing import Optional
 
-from src.amazeing import BackTrackingGenerator, Config, Maze, StandardExport
+from src import Config, Maze, MazeGenerator, StandardExport
 from src.main import get_config
-
-MAZE_GENERATORS = [BackTrackingGenerator]
 
 
 def get_config_filename() -> Optional[str]:
@@ -16,12 +14,12 @@ def get_config_filename() -> Optional[str]:
 
 
 def get_maze(config: Config) -> Maze:
-    for generator in MAZE_GENERATORS:
-        if generator.is_valid_for_config(config):
-            maze_generator = generator(config)
-            return maze_generator.generate_maze()
-    print("failed to find a generator valid for the config", file=sys.stderr)
-    exit(1)
+    maze_generator = MazeGenerator(config)
+    try:
+        return maze_generator.generate_maze()
+    except Exception as e:
+        print(f"{e}", file=sys.stderr)
+        exit(1)
 
 
 def export(maze: Maze) -> None:
