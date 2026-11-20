@@ -24,6 +24,7 @@ class Config(BaseModel):
     PERFECT: bool = False
     SEED: Optional[str] = generate_seed()
     INSTANT: bool = False
+    FAST: bool = False
 
     @field_validator("ENTRY", "EXIT", mode="before")
     @classmethod
