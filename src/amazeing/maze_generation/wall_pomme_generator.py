@@ -38,15 +38,13 @@ class WallPommeGenerator(PommeGenerator):
                 continue
             if self.grid[y + direction[1]][x + direction[0]].bit_count() >= 2:
                 continue
-            if random.randint(0, 0) != 0:
-                continue
             self._open_wall(*wall)
             result = BFS().solve(
                 Maze(self.grid, self.config),
                 (x, y),
                 (x + direction[0], y + direction[1]),
             )
-            if result is None:
+            if result is None or len(result) > 3:
                 self._open_wall(*wall)
                 continue
             yield wall
