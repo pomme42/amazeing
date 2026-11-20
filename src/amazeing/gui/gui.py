@@ -219,7 +219,7 @@ class GUI:
             height_end -= self.THICKNESS
         elif curr_row == 0:
             height_end += self.THICKNESS
-        elif curr_row == self.config.HEIGHT:
+        elif curr_row == self.config.HEIGHT - 1:
             height_begin -= self.THICKNESS
         else:
             height_begin -= self.THICKNESS
@@ -245,7 +245,7 @@ class GUI:
             height_end -= self.THICKNESS
         elif curr_row == 0:
             height_end += self.THICKNESS
-        elif curr_row == self.config.HEIGHT:
+        elif curr_row == self.config.HEIGHT - 1:
             height_begin -= self.THICKNESS
         else:
             height_begin -= self.THICKNESS
