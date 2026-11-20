@@ -73,6 +73,9 @@ class HuntKillGenerator(BaseMazeGenerator):
     def _hnk(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        if len(self.visited_squares) != 0:
+            for event in self.open_extra_cells_42():
+                yield event
         for curr_y in range(self.config.HEIGHT):
             for curr_x in range(self.config.WIDTH):
                 if (curr_x, curr_y) not in self.visited_squares:
@@ -117,7 +120,9 @@ class HuntKillGenerator(BaseMazeGenerator):
         self._open_wall(extra_cells[6], Direction.RIGHT)
         yield (extra_cells[6], Direction.RIGHT)
 
-    def open_extra_cells_42(self) -> None:
+    def open_extra_cells_42(
+        self,
+    ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         x = (self.config.WIDTH - 1) // 2
         y = (self.config.HEIGHT - 1) // 2
         extra_cells = [
@@ -130,15 +135,17 @@ class HuntKillGenerator(BaseMazeGenerator):
             (x + 3, y + 1),
         ]
         self._open_wall(extra_cells[1], Direction.UP)
+        yield (extra_cells[1], Direction.UP)
         self._open_wall(extra_cells[2], Direction.UP)
+        yield (extra_cells[2], Direction.UP)
         self._open_wall(extra_cells[4], Direction.LEFT)
+        yield (extra_cells[4], Direction.LEFT)
         self._open_wall(extra_cells[5], Direction.RIGHT)
+        yield (extra_cells[5], Direction.RIGHT)
 
     def get_maze_generator(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         random.seed(self.config.SEED)
         self.visited_squares = set(self.config.get_cells_42())
-        if len(self.visited_squares) != 0:
-            self.open_extra_cells_42()
         return self._hnk()
