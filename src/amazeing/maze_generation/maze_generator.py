@@ -12,18 +12,28 @@ from .wall_pomme_generator import WallPommeGenerator
 
 
 class MazeGeneratorError(Exception):
+    """
+    Error that occurs when failing to generate the maze
+    currently only due to not finding a valid maze generator
+    """
+
     pass
 
 
 MAZE_GENERATORS: list[Type[BaseMazeGenerator]] = [
-    PommeGenerator,
-    BackTrackingGenerator,
     HuntKillGenerator,
+    BackTrackingGenerator,
     WallPommeGenerator,
+    PommeGenerator,
 ]
 
 
 def algorithm_to_generator(algorithm: Algorithm) -> type[BaseMazeGenerator]:
+    """
+    takes an algorithm as an enum.
+    returns the appropriate maze generator class
+    which will use that algorithm to generate the maze.
+    """
     if algorithm == Algorithm.HUNTKILL:
         return HuntKillGenerator
     if algorithm == Algorithm.BACKTRACKING:
@@ -35,11 +45,36 @@ def algorithm_to_generator(algorithm: Algorithm) -> type[BaseMazeGenerator]:
 
 
 class MazeGenerator(Maze):
+    """
+    generates mazes.
+    must not be used for generating multiple mazes at the same time
+    but one after the other is fine.
+    maze_generators contains the different Maze generators
+    that it will use to generate the maze.
+    grid contains the content of the maze at its current state
+    or final if generate_maze is used instead of get_maze_generator
+    """
+
     def __init__(
         self,
         config: Config,
         maze_generators: Optional[list[Type[BaseMazeGenerator]]] = None,
     ) -> None:
+        """
+        initiate the grid to empty
+        for the maze generators it takes first if present
+        the algorithm or list of algorithm from the config
+        that it turns to a list of generators,
+        if it's not present
+        then it takes the list of generator passed as an argument
+        then the list of all the generators in that order:
+        (
+            HuntKillGenerator,
+            BackTrackingGenerator,
+            WallPommeGenerator,
+            PommeGenerator,
+        )
+        """
         self.config = config
         if type(config.ALGORITHM) is Algorithm:
             self.maze_generators = [algorithm_to_generator(config.ALGORITHM)]
@@ -55,6 +90,10 @@ class MazeGenerator(Maze):
         self.grid = []
 
     def _get_valid_maze_generator(self) -> Optional[Type[BaseMazeGenerator]]:
+        """
+        takes the first generator class in maze_generators
+        that is valid for the config, returns None if none found
+        """
         for generator in self.maze_generators:
             if not generator.is_valid_for_config(self.config):
                 continue
@@ -64,6 +103,12 @@ class MazeGenerator(Maze):
     def get_maze_generator(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        """
+        takes the first generator class in maze_generators
+        that is valid for the config and uses it to create a generator
+        that is returned from the method
+        raise a MazeGeneratorError if none found
+        """
         generator = self._get_valid_maze_generator()
         if not generator:
             raise MazeGeneratorError(
@@ -74,6 +119,13 @@ class MazeGenerator(Maze):
         return maze_generator.get_maze_generator()
 
     def generate_maze(self) -> Maze:
+        """
+        takes the first generator class in maze_generators
+        that is valid for the config, uses it to create a generator
+        and immediately consumes it
+        returns the resulting Maze
+        raise a MazeGeneratorError if none found
+        """
         generator = self._get_valid_maze_generator()
         if not generator:
             raise MazeGeneratorError(
