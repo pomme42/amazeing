@@ -1,4 +1,6 @@
+import queue
 import random
+from math import ceil, floor
 from typing import Generator, Optional, TypeVar
 
 from ..cell import Cell
@@ -39,12 +41,13 @@ class WallPommeGenerator(PommeGenerator):
             if self.grid[y + direction[1]][x + direction[0]].bit_count() >= 2:
                 continue
             self._open_wall(*wall)
-            result = BFS().solve(
+            is_there_path = self.WallOptimisedBFS().is_there_path(
                 Maze(self.grid, self.config),
                 (x, y),
                 (x + direction[0], y + direction[1]),
+                max_cost=3,
             )
-            if result is None or len(result) > 3:
+            if not is_there_path:
                 self._open_wall(*wall)
                 continue
             yield wall
@@ -55,3 +58,42 @@ class WallPommeGenerator(PommeGenerator):
         return merge_generators(
             super().get_maze_generator(), self.dumb_add_walls()
         )
+
+    class WallOptimisedBFS:
+        @classmethod
+        def is_there_path(
+            cls,
+            maze: Maze,
+            start: tuple[int, int],
+            end: tuple[int, int],
+            max_cost: int,
+        ) -> bool:
+            start_visited_squares: set[tuple[int, int]] = set()
+            end_visited_squares: set[tuple[int, int]] = set()
+            q: queue.Queue[tuple[tuple[int, int], int]] = queue.Queue()
+            q.put((start, 0))
+            costs: dict[tuple[int, int], int] = {}
+            while not q.empty():
+                current_node, cost = q.get()
+                for neighbor in maze.get_neighbors(current_node):
+                    if neighbor in start_visited_squares:
+                        continue
+                    start_visited_squares.add(neighbor)
+                    if cost + 1 > floor(max_cost / 2):
+                        continue
+                    costs[neighbor] = cost + 1
+                    q.put((neighbor, cost + 1))
+            q.put((end, 0))
+            while not q.empty():
+                current_node, cost = q.get()
+                for neighbor in maze.get_neighbors(current_node):
+                    if neighbor in end_visited_squares:
+                        continue
+                    end_visited_squares.add(neighbor)
+                    if neighbor in start_visited_squares:
+                        return True
+                    if cost + 1 > ceil(max_cost / 2):
+                        continue
+                    costs[neighbor] = cost + 1
+                    q.put((neighbor, cost + 1))
+            return False
