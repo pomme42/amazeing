@@ -3,12 +3,11 @@ __all__ = [
     "Cell",
     "Direction",
     "parse_file",
-    "ALL_DIRECTIONS",
     "Maze",
-    "BaseMaze",
     "StandardExport",
     "MazeGenerator",
+    "BFS",
 ]
 
-from .amazeing import (ALL_DIRECTIONS, BaseMaze, Cell, Config, Direction, Maze,
-                       MazeGenerator, StandardExport, parse_file)
+from .amazeing import (BFS, Cell, Config, Direction, Maze, MazeGenerator,
+                       StandardExport, parse_file)
