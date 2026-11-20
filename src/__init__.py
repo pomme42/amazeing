@@ -7,7 +7,10 @@ __all__ = [
     "StandardExport",
     "MazeGenerator",
     "BFS",
+    "MazeGeneratorError",
+    "ExportError",
 ]
 
-from .amazeing import (BFS, Cell, Config, Direction, Maze, MazeGenerator,
-                       StandardExport, parse_file)
+from .amazeing import (BFS, Cell, Config, Direction, ExportError, Maze,
+                       MazeGenerator, MazeGeneratorError, StandardExport,
+                       parse_file)

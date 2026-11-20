@@ -1,4 +1,4 @@
-__all__ = ["Export", "StandardExport"]
+__all__ = ["Export", "StandardExport", "ExportError"]
 
 from .export import Export
-from .standard_export import StandardExport
+from .standard_export import ExportError, StandardExport
