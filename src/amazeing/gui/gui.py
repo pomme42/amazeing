@@ -86,12 +86,17 @@ class GUI:
 
     @classmethod
     def get_maze_size(cls, width: int, height: int) -> tuple[int, int]:
+        """
+        Calculates how high and wide a cell is,
+        based on the window size and the amount of cells
+        """
         width_wall = cls.WIDTH // width
         height_wall = cls.HEIGHT // height
         return (width_wall, height_wall)
 
     @classmethod
     def init_mlx(cls) -> tuple[Mlx, Any, Any, Any, Any, Any, memoryview]:
+        """Initializes all neccessary mlx pointers and returns them"""
         m = Mlx()
 
         mlx_ptr = m.mlx_init()
@@ -127,6 +132,10 @@ class GUI:
         curr_row: int,
         curr_cell: int,
     ) -> None:
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall north of the given position
+        """
         for curr_line in range(self.THICKNESS):
             offset = (
                 curr_line * self.WIDTH
@@ -141,6 +150,10 @@ class GUI:
         curr_row: int,
         curr_cell: int,
     ) -> None:
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall south of the given position
+        """
         for curr_line in range(1, self.THICKNESS + 1):
             offset = (
                 curr_line * self.WIDTH * -1
@@ -155,6 +168,10 @@ class GUI:
         curr_row: int,
         curr_cell: int,
     ) -> None:
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall west of the given position
+        """
         for height in range(
             (curr_row * self.wall_length),
             (curr_row * self.wall_length + self.wall_length),
@@ -170,6 +187,10 @@ class GUI:
         curr_row: int,
         curr_cell: int,
     ) -> None:
+        """
+        Takes a cell's position and sets img_ptr's data
+        to have a solid wall east of the given position
+        """
         for height in range(
             (curr_row * self.wall_length),
             (curr_row * self.wall_length + self.wall_length),
@@ -183,6 +204,11 @@ class GUI:
     def print_cell(
         self, curr_row: int, curr_cell: int, data: memoryview, color: bytes
     ) -> None:
+        """
+        Takes a cell's position the data to write to and the color
+        and sets the given data to have a solid filled in cell
+        at the given position
+        """
         for height in range(
             (curr_row * self.wall_length) + self.CELL_OFFSET,
             (curr_row * self.wall_length + self.wall_length)
@@ -203,6 +229,9 @@ class GUI:
             )
 
     def make_image(self) -> None:
+        """
+        Goes through the entire maze grid and sets walls wherever necessary
+        """
         curr_row = 0
         for row in self.maze:
             curr_cell = 0
@@ -220,6 +249,10 @@ class GUI:
             curr_row += 1
 
     def make_extry_exit_image(self) -> None:
+        """
+        Goes through the entire maze grid and fills the entry point,
+        exit point and 42 cells.
+        """
         curr_row = 0
         data = self.m.mlx_get_data_addr(self.entry_exit_img_ptr)[0]
         for row in self.maze:
@@ -244,6 +277,10 @@ class GUI:
             curr_row += 1
 
     def make_path_image(self) -> None:
+        """
+        Starts at the entry point and ends at the exit point,
+        printing cells along the path between them
+        """
         curr_col, curr_row = self.config.ENTRY
         maze = Maze(self.maze, self.config)
         data = self.m.mlx_get_data_addr(self.path_img_ptr)[0]
@@ -266,6 +303,10 @@ class GUI:
             self.print_cell(curr_row, curr_col, data, color)
 
     def print_image(self) -> None:
+        """
+        Main printing function.
+        Puts every image printed onto the window to display.
+        """
         self.m.mlx_sync(self.mlx_ptr, self.m.SYNC_IMAGE_WRITABLE, self.img_ptr)
         self.data[:] = self.background_color * (
             len(self.data) // self.BYTES_PER_PIXEL
@@ -293,6 +334,11 @@ class GUI:
             pass
 
     def frame(self, param: Any) -> None:
+        """
+        Calls the correct printing function depending on whether there should
+        be animation or it should print instantly.
+        Is called repeatedly by the mlx_loop.
+        """
         self.maze = self.maze_gen.maze_generator.grid
         try:
             if self.config.INSTANT is False:
@@ -308,6 +354,11 @@ class GUI:
             self.isfinished = True
 
     def make_gui(self) -> None:
+        """
+        Main function. Sets up the mlx_loop with every command and
+        starts the loop here. When the loop exits,
+        destroys and realeses all ptrs.
+        """
         self.m.mlx_hook(self.win_ptr, 33, 0, self.on_close, None)
         self.m.mlx_hook(self.win_ptr, 2, 1, self.button_pressed, None)
         maze_generator = MazeGenerator(self.config)
@@ -326,6 +377,9 @@ class GUI:
         self.m.mlx_release(self.mlx_ptr)
 
     def reset_seed(self) -> None:
+        """
+        Makes a new seed and generates a new maze based on that.
+        """
         self.config.regenerate_seed()
         maze_generator = MazeGenerator(self.config)
         self.maze_gen = MazeGenerators(
@@ -335,6 +389,9 @@ class GUI:
         self.isfinished = False
 
     def toggle_path(self) -> None:
+        """
+        Toggles the solved path on and off
+        """
         self.printpath = not self.printpath
         self.make_path_image()
         self.print_image()
@@ -346,6 +403,9 @@ class GUI:
         self.background_color = self.BGCOLORS[self.theme]
 
     def change_theme(self) -> None:
+        """
+        Toggles through every color theme
+        """
         if self.theme == 4:
             self.theme = 0
         else:
@@ -358,6 +418,9 @@ class GUI:
         self.print_image()
 
     def button_pressed(self, keycode: int, param: Any) -> None:
+        """
+        Depending on which button is pressed do a different function
+        """
         if keycode == 51:  # 3
             self.change_theme()
         if keycode == 53:  # 5
