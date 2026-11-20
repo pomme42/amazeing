@@ -414,7 +414,6 @@ class GUI:
         color: bytes,
         is_break: bool,
     ) -> None:
-        print(coords)
         if direction == Direction.UP:
             self.print_north_wall(coords[1], coords[0], color, is_break)
             self.print_south_wall(coords[1] - 1, coords[0], color, is_break)
