@@ -1,6 +1,6 @@
 MAIN_SCRIPT=a_maze_ing.py
 SRC=./src $(MAIN_SCRIPT)
-ENTRYPOINT=src/main.py
+ENTRYPOINT=main.py
 
 run: install
 	python3 $(ENTRYPOINT)
