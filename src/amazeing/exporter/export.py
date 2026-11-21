@@ -3,5 +3,25 @@ from typing import Any, Protocol
 from ..maze import Maze
 
 
+class ExportError(Exception):
+    """
+    error that is returned if it fails to export the maze
+    """
+
+    pass
+
+
 class Export(Protocol):
-    def export(self, maze: Maze) -> Any: ...
+    """
+    model for exporters
+    has the export method which takes a maze
+    and then export it in one way or another depending on the implementation
+    """
+
+    def export(self, maze: Maze) -> Any:
+        """
+        takes a maze
+        and then export it in one way or another
+        depending on the implementation
+        """
+        ...
