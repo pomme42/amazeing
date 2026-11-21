@@ -2,11 +2,11 @@ from collections import deque
 from typing import Generator, Optional, Type
 
 from ..config import Algorithm, Config
-from ..direction import Direction
-from ..maze import Maze
 from .back_tracking_generator import BackTrackingGenerator
 from .base_maze_generator import BaseMazeGenerator
+from .direction import Direction
 from .hun_kill_generator import HuntKillGenerator
+from .maze import Maze
 from .pomme_generator import PommeGenerator
 from .wall_pomme_generator import WallPommeGenerator
 

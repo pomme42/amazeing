@@ -11,10 +11,7 @@ __all__ = [
     "ExportError",
 ]
 
-from .cell import Cell
 from .config import Config, parse_file
-from .direction import Direction
 from .exporter import ExportError, StandardExport
-from .maze import Maze
-from .maze_generation import MazeGenerator, MazeGeneratorError
-from .solving import BFS
+from .maze_generation import (BFS, Cell, Direction, Maze, MazeGenerator,
+                              MazeGeneratorError)

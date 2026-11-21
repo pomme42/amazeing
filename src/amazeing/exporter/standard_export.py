@@ -1,5 +1,4 @@
-from ..maze import Maze
-from ..solving.bfs import BFS
+from ..maze_generation import BFS, Maze
 from .export import Export, ExportError
 
 

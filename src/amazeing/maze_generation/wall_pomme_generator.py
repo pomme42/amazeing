@@ -3,8 +3,8 @@ import random
 from math import ceil, floor
 from typing import Generator, TypeVar
 
-from ..direction import ALL_DIRECTIONS, Direction
-from ..maze import Maze
+from .direction import ALL_DIRECTIONS, Direction
+from .maze import Maze
 from .pomme_generator import PommeGenerator, merge_generators
 
 T = TypeVar("T")

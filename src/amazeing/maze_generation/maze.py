@@ -1,6 +1,6 @@
+from ..config import Config
 from .base_maze import BaseMaze
 from .cell import Cell
-from .config import Config
 from .direction import Direction
 
 

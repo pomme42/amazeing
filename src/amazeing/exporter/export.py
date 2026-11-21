@@ -1,6 +1,6 @@
 from typing import Any, Protocol
 
-from ..maze import Maze
+from ..maze_generation import Maze
 
 
 class ExportError(Exception):

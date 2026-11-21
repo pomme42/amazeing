@@ -1,10 +1,10 @@
 import random
 from typing import Generator, Optional, TypeVar
 
-from ..cell import Cell
 from ..config import Config
-from ..direction import ALL_DIRECTIONS, Direction
 from .base_maze_generator import BaseMazeGenerator
+from .cell import Cell
+from .direction import ALL_DIRECTIONS, Direction
 
 T = TypeVar("T")
 MIN_SIZE = 3

@@ -1,10 +1,10 @@
 import random
 from typing import Generator
 
-from ..cell import Cell
 from ..config import Config
-from ..direction import Direction
 from .base_maze_generator import BaseMazeGenerator
+from .cell import Cell
+from .direction import Direction
 
 
 class BackTrackingGenerator(BaseMazeGenerator):

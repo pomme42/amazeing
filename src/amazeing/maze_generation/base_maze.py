@@ -1,8 +1,8 @@
 import abc
 import random
 
+from ..config import Config
 from .cell import Cell
-from .config import Config
 from .direction import ALL_DIRECTIONS, Direction
 
 
