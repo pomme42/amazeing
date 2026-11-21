@@ -66,8 +66,7 @@ class PommeGenerator(BaseMazeGenerator):
         if pos in self.config.get_cells_42():
             return False
         if (
-            pos[0] + direction[0],
-            pos[1] + direction[1],
+            self.get_pos_from_direction(pos, direction)
         ) in self.config.get_cells_42():
             return False
         if self.is_direction_available(pos, direction):

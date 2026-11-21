@@ -52,7 +52,7 @@ class WallPommeGenerator(PommeGenerator):
             is_there_path = self.is_there_path(
                 Maze(self.grid, self.config),
                 (x, y),
-                (x + direction[0], y + direction[1]),
+                self.get_pos_from_direction((x, y), direction),
                 max_cost=3,
             )
             if not is_there_path:

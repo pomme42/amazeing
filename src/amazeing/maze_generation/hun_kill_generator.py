@@ -38,23 +38,21 @@ class HuntKillGenerator(BaseMazeGenerator):
         i = 0
         temp_x = curr_x
         temp_y = curr_y
-        if (temp_x + dir[0], temp_y + dir[1]) in self.visited_squares:
+        if (
+            self.get_pos_from_direction((temp_x, temp_y), dir)
+        ) in self.visited_squares:
             return
         self._open_wall((temp_x, temp_y), dir)
         yield ((temp_x, temp_y), dir)
-        temp_y = temp_y + dir.value[1]
-        temp_x = temp_x + dir.value[0]
+        temp_x, temp_y = self.get_pos_from_direction((temp_x, temp_y), dir)
         while True:
             unable = 0
             for direction in directions:
                 if (
-                    temp_y + direction[1] >= self.config.HEIGHT
-                    or temp_y + direction[1] <= -1
-                    or temp_x + direction[0] >= self.config.WIDTH
-                    or temp_x + direction[0] <= -1
+                    self.is_direction_available((temp_x, temp_y), direction)
                     or self.grid[temp_y + direction[1]][temp_x + direction[0]]
                     != Cell.ALL_CLOSED
-                    or (temp_x + direction[0], temp_y + direction[1])
+                    or self.get_pos_from_direction((temp_x, temp_y), direction)
                     in self.visited_squares
                 ):
                     unable += 1
@@ -65,8 +63,7 @@ class HuntKillGenerator(BaseMazeGenerator):
                 break
             self._open_wall((temp_x, temp_y), direction)
             yield ((temp_x, temp_y), direction)
-            temp_y = temp_y + dir.value[1]
-            temp_x = temp_x + dir.value[0]
+            temp_x, temp_y = self.get_pos_from_direction((temp_x, temp_y), dir)
             random.shuffle(directions)
             i += 1
 

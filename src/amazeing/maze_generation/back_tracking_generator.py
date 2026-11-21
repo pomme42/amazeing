@@ -66,8 +66,7 @@ class BackTrackingGenerator(BaseMazeGenerator):
                 self._open_wall(*wall)
                 yield (wall)
             for direction in self._get_random_directions():
-                x = pos[0] + direction[0]
-                y = pos[1] + direction[1]
+                x, y = self.get_pos_from_direction(pos, direction)
                 stack.append(((x, y), direction))
 
     def get_maze_generator(
