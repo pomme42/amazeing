@@ -1,5 +1,4 @@
 import random
-import time
 from typing import Generator
 
 from .base_maze_generator import BaseMazeGenerator
@@ -110,7 +109,7 @@ class PrimGenerator(BaseMazeGenerator):
                 adds the walls of the unvisited cell to the list
                 adds the unvisited cell to the visited ones
         """
-        t = time.time()
+        random.seed(self.config.SEED)
         starting_cell = self.get_random_cell()
         self.visited_squares.add(starting_cell)
         self.add_cell_walls(starting_cell)
@@ -126,4 +125,3 @@ class PrimGenerator(BaseMazeGenerator):
             self.add_cell_walls(neighboring_cell)
             self._open_wall(*wall)
             yield wall
-        print(time.time() - t)
