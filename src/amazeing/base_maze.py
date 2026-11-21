@@ -43,7 +43,7 @@ class BaseMaze(abc.ABC):
         self, pos: tuple[int, int], direction: Direction
     ) -> tuple[int, int]:
         x1, y1 = pos
-        x2, y2 = direction.value
+        x2, y2 = direction
         return (x1 + x2, y1 + y2)
 
     def _get_directions(self) -> list[Direction]:

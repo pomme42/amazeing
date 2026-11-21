@@ -48,10 +48,10 @@ class HuntKillGenerator(BaseMazeGenerator):
             unable = 0
             for direction in directions:
                 if (
-                    temp_y + direction.value[1] >= self.config.HEIGHT
-                    or temp_y + direction.value[1] <= -1
-                    or temp_x + direction.value[0] >= self.config.WIDTH
-                    or temp_x + direction.value[0] <= -1
+                    temp_y + direction[1] >= self.config.HEIGHT
+                    or temp_y + direction[1] <= -1
+                    or temp_x + direction[0] >= self.config.WIDTH
+                    or temp_x + direction[0] <= -1
                     or self.grid[temp_y + direction[1]][temp_x + direction[0]]
                     != Cell.ALL_CLOSED
                     or (temp_x + direction[0], temp_y + direction[1])
