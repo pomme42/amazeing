@@ -7,6 +7,7 @@ from .config.base_config import Algorithm
 from .config.base_config import BaseConfig as Config
 from .direction import Direction
 from .hun_kill_generator import HuntKillGenerator
+from .kruskal_generator import KruskalGenerator
 from .maze import Maze
 from .pomme_generator import PommeGenerator
 from .prim_generator import PrimGenerator
@@ -23,6 +24,7 @@ class MazeGeneratorError(Exception):
 
 
 MAZE_GENERATORS: list[Type[BaseMazeGenerator]] = [
+    KruskalGenerator,
     PrimGenerator,
     HuntKillGenerator,
     BackTrackingGenerator,
@@ -43,8 +45,10 @@ def algorithm_to_generator(algorithm: Algorithm) -> type[BaseMazeGenerator]:
         return BackTrackingGenerator
     if algorithm == Algorithm.POMME:
         return PommeGenerator
-    if algorithm == Algorithm.PRIMGENERATOR:
+    if algorithm == Algorithm.PRIM:
         return PrimGenerator
+    if algorithm == Algorithm.KRUSKAL:
+        return KruskalGenerator
     else:
         return WallPommeGenerator
 
@@ -74,6 +78,8 @@ class MazeGenerator(Maze):
         then it takes the list of generator passed as an argument
         then the list of all the generators in that order:
         (
+            KruskalGenerator,
+            PrimGenerator,
             HuntKillGenerator,
             BackTrackingGenerator,
             WallPommeGenerator,

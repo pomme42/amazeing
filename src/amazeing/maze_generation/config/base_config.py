@@ -15,7 +15,8 @@ class Algorithm(Enum):
     BACKTRACKING = "backtracking"
     POMME = "pomme"
     WALLPOMME = "wallpomme"
-    PRIMGENERATOR = "prim"
+    PRIM = "prim"
+    KRUSKAL = "kruskal"
 
 
 class BaseConfig(Protocol):
