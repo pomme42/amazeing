@@ -1,10 +1,11 @@
 import random
 import sys
-from enum import Enum
 from functools import cache
 from typing import Any, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
+
+from .maze_generation import Algorithm
 
 
 def generate_seed() -> str:
@@ -43,21 +44,6 @@ def get_cells_42_helper(width: int, height: int) -> list[tuple[int, int]]:
         (x + 2, y - 2),
         (x + 3, y - 2),
     ]
-
-
-class Algorithm(Enum):
-    """
-    enum of the different algorithms
-    - huntkill
-    - backtracking
-    - pomme
-    - wallpomme
-    """
-
-    HUNTKILL = "huntkill"
-    BACKTRACKING = "backtracking"
-    POMME = "pomme"
-    WALLPOMME = "wallpomme"
 
 
 class Config(BaseModel):

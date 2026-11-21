@@ -11,11 +11,14 @@ __all__ = [
     "Cell",
     "Direction",
     "ALL_DIRECTIONS",
+    "BaseConfig",
+    "Algorithm",
 ]
 
 from .back_tracking_generator import BackTrackingGenerator
 from .base_maze_generator import BaseMazeGenerator
 from .cell import Cell
+from .config.base_config import Algorithm, BaseConfig
 from .direction import ALL_DIRECTIONS, Direction
 from .hun_kill_generator import HuntKillGenerator
 from .maze import Maze

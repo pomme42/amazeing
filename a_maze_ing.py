@@ -3,7 +3,8 @@ from typing import Optional
 
 from pydantic import ValidationError
 
-from src import Config, Maze, MazeGenerator, StandardExport, parse_file
+from src.amazeing import (Config, Maze, MazeGenerator, StandardExport,
+                          parse_file)
 from src.amazeing.gui.gui import GUI
 
 

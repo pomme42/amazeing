@@ -1,10 +1,9 @@
 from typing import Any, Generator
 
 from mlx.mlx import Mlx
-from src.amazeing.maze_generation import (BFS, Cell, Direction, Maze,
-                                          MazeGenerator)
-
-from .. import Config
+from src.amazeing.maze_generation import BFS
+from src.amazeing.maze_generation import BaseConfig as Config
+from src.amazeing.maze_generation import Cell, Direction, Maze, MazeGenerator
 
 
 class MazeGenerators:

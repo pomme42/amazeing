@@ -1,9 +1,10 @@
 from collections import deque
 from typing import Generator, Optional, Type
 
-from ..config import Algorithm, Config
 from .back_tracking_generator import BackTrackingGenerator
 from .base_maze_generator import BaseMazeGenerator
+from .config.base_config import Algorithm
+from .config.base_config import BaseConfig as Config
 from .direction import Direction
 from .hun_kill_generator import HuntKillGenerator
 from .maze import Maze

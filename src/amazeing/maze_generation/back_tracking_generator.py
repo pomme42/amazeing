@@ -1,9 +1,9 @@
 import random
 from typing import Generator
 
-from ..config import Config
 from .base_maze_generator import BaseMazeGenerator
 from .cell import Cell
+from .config.base_config import BaseConfig as Config
 from .direction import Direction
 
 
