@@ -9,6 +9,7 @@ from .direction import Direction
 from .hun_kill_generator import HuntKillGenerator
 from .maze import Maze
 from .pomme_generator import PommeGenerator
+from .prim_generator import PrimGenerator
 from .wall_pomme_generator import WallPommeGenerator
 
 
@@ -22,6 +23,7 @@ class MazeGeneratorError(Exception):
 
 
 MAZE_GENERATORS: list[Type[BaseMazeGenerator]] = [
+    PrimGenerator,
     HuntKillGenerator,
     BackTrackingGenerator,
     WallPommeGenerator,
@@ -41,6 +43,8 @@ def algorithm_to_generator(algorithm: Algorithm) -> type[BaseMazeGenerator]:
         return BackTrackingGenerator
     if algorithm == Algorithm.POMME:
         return PommeGenerator
+    if algorithm == Algorithm.PRIMGENERATOR:
+        return PrimGenerator
     else:
         return WallPommeGenerator
 

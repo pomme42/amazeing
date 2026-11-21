@@ -82,7 +82,7 @@ class Config(BaseModel):
     def check_algorithm(cls, data: Any) -> Any:
         """
         ensure more freedom in list notation
-        (e.g. ALGORITHM = huntkill, backtracking, wallpomme, pomme)
+        (e.g. ALGORITHM = huntkill, backtracking, wallpomme, pomme, prim)
         """
         if type(data) is str and "," in data:
             return map(lambda x: x.strip().lower(), data.split(","))
