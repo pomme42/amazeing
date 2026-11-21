@@ -34,3 +34,6 @@ class Cell(IntEnum):
         if isinstance(val, Cell):
             val = int(val)
         return Cell(int(self) & val)
+
+    def __str__(self) -> str:
+        return hex(self)[2:]

@@ -53,7 +53,7 @@ class StandardExport(Export):
         else:
             path = maze.path
         result = "\n".join(
-            ["".join([hex(cell)[2:] for cell in row]) for row in maze.grid]
+            ["".join([str(cell) for cell in row]) for row in maze.grid]
         )
         result += "\n\n"
         result += f"{maze.config.ENTRY[0]},{maze.config.ENTRY[1]}\n"
