@@ -50,6 +50,11 @@ class HuntKillGenerator(BaseMazeGenerator):
             for direction in directions:
                 if (
                     self.is_direction_available((temp_x, temp_y), direction)
+                    or not self._is_pos_in_grid(
+                        self.get_pos_from_direction(
+                            (temp_x, temp_y), direction
+                        )
+                    )
                     or self.grid[temp_y + direction[1]][temp_x + direction[0]]
                     != Cell.ALL_CLOSED
                     or self.get_pos_from_direction((temp_x, temp_y), direction)
