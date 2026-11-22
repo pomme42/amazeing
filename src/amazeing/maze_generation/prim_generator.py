@@ -54,8 +54,8 @@ class PrimGenerator(BaseMazeGenerator):
         that is not part of the 42 pattern
         """
         pos = (
-            random.randint(0, self.config.WIDTH),
-            random.randint(0, self.config.HEIGHT),
+            random.randint(0, self.config.WIDTH - 1),
+            random.randint(0, self.config.HEIGHT - 1),
         )
         cells_42 = self.config.get_cells_42()
         while pos in cells_42:
