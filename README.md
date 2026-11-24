@@ -42,6 +42,10 @@ Keypress | Description
 5 | Close the GUI and stop the program
 
 ## Generating Algorithms
+### Introduction
+
+We chose a plethora of generating algorithms so we could get the bonus for different generating algorithms. Each one generates in a different and interesting way.
+
 ### Iterative Backtracking
 
 Starting from a random point, creating a random path. If this random path cannot move anymore, go back to the last point that can and continue generating from there. It repeats this until all visited cells have no more paths to make.
@@ -114,10 +118,13 @@ otherwise computes the list of direction to get from the start to the end and re
 | README |<center>&check;</center> | |
 
 ### Planning
-At the start we both worked in parallel, fleerent making the gui and grlemonn making the generator. After both were done and had a working prototype, fleerent made an extra generating algorithm while grlemonn worked on making a non-perfect maze.
+At the start we both worked in parallel, fleerent making the gui and grlemonn making the generator. After both were done and had a working prototype, fleerent made an extra generating algorithm while grlemonn worked on making a non-perfect maze. Then it was just a matter of fixing the bugs and getting everything ready for the exported module.
 
 ### Possible Improvements
-
+- Documentation
+- Code structure
+- Naming
+ 
 ### Tools
 For the GUI we used the mlx graphical library provided by 42.
 
