@@ -42,6 +42,10 @@ Keypress | Description
 5 | Close the GUI and stop the program
 
 ## Generating Algorithms
+### Introduction
+
+We chose a plethora of generating algorithms so we could get the bonus for different generating algorithms. Each one generates in a different and interesting way.
+
 ### Iterative Backtracking
 
 Starting from a random point, creating a random path. If this random path cannot move anymore, go back to the last point that can and continue generating from there. It repeats this until all visited cells have no more paths to make.
