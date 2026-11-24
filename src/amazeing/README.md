@@ -14,11 +14,28 @@ The config class has follwing fields:
     OUTPUT_FILE: str
     PERFECT: bool = False
     SEED: Optional[str] = generate_seed()
+    INSTANT: bool = False
+    ALGORITHM: Optional[Algorithm | list[Algorithm]] = None
+    FAST: bool = False
 ```
 Which get set by the following function:
 ```python
 parse_file(file_name: str) -> Config:
 ``` 
+Example config.txt file:
+```
+WIDTH=100
+HEIGHT=100
+ENTRY=0,0
+EXIT=90,90
+OUTPUT_FILE=maze.txt
+PERFECT=False
+SEED=1234567
+INSTANT=True
+ALGORITHM = kruskal, prim, huntkill, backtracking, wallpomme, pomme
+FAST=True
+```
+
 ### Cell
 The Cells purpose is to say which walls it has.
 
@@ -39,12 +56,18 @@ Where grid is a 2d array of Cells and config of class Config
 
 ### Instantianting generator
 
+To import the module:
+
+```python3
+import mazegen as mg
+```
+
 To instantiate the generator you must use the generator class of the algorithm you wish to use together with the config given.
 
 example:
 ```python
-config = parse_file("config.txt")
-generator = BackTrackingGenerator(config)
+config = mg.parse_file("config.txt")
+generator = mg.WallPommeGenerator(config)
 ```
 Where config is of class Config and generator a MazeGenerator
 
@@ -57,14 +80,3 @@ maze = generator.generate_maze()
 ```
 
 Where generator is the same as above and maze is of Class Maze.
-
-### Exporting
-
-To export the maze to a text file use:
-
-```python
-exporter = StandardExport()
-exporter.export(maze, config)
-```
-
-This will print the maze and its solution to OUTPUT_FILE defined in the config.

@@ -12,5 +12,5 @@ __all__ = [
 ]
 
 from .exporter import ExportError, StandardExport
-from .maze_generation import (BFS, Cell, Config, Direction, Maze,
+from .mazegen import (BFS, Cell, Config, Direction, Maze,
                               MazeGenerator, MazeGeneratorError, parse_file)
