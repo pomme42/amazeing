@@ -1,7 +1,7 @@
 from typing import Any, Generator
 
 from mlx.mlx import Mlx
-from src.amazeing.maze_generation import (BFS, Cell, Config, Direction, Maze,
+from src.amazeing.mazegen import (BFS, Cell, Config, Direction, Maze,
                                           MazeGenerator)
 
 
