@@ -118,10 +118,13 @@ otherwise computes the list of direction to get from the start to the end and re
 | README |<center>&check;</center> | |
 
 ### Planning
-At the start we both worked in parallel, fleerent making the gui and grlemonn making the generator. After both were done and had a working prototype, fleerent made an extra generating algorithm while grlemonn worked on making a non-perfect maze.
+At the start we both worked in parallel, fleerent making the gui and grlemonn making the generator. After both were done and had a working prototype, fleerent made an extra generating algorithm while grlemonn worked on making a non-perfect maze. Then it was just a matter of fixing the bugs and getting everything ready for the exported module.
 
 ### Possible Improvements
-
+- Documentation
+- Code structure
+- Naming
+ 
 ### Tools
 For the GUI we used the mlx graphical library provided by 42.
 
