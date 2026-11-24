@@ -5,7 +5,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from .maze_generation import Algorithm
+from .base_config import Algorithm
 
 
 def generate_seed() -> str:

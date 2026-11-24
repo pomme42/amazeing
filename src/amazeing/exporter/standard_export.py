@@ -1,5 +1,4 @@
-from ..config import Config
-from ..maze_generation import BFS, Maze
+from ..maze_generation import BFS, Config, Maze
 from .export import Export, ExportError
 
 
