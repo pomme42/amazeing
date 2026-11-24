@@ -7,16 +7,31 @@ from src.amazeing.maze_generation import Cell, Direction, Maze, MazeGenerator
 
 
 class MazeGenerators:
+    """
+    class to hold the currently used mazegenerator class and its generator
+    """
+
     def __init__(
         self,
         maze_generator: MazeGenerator,
         gen: Generator[tuple[tuple[int, int], Direction | None], None, None],
     ):
+        """
+        intitailizes the class
+        holds the mazegenerator class, for its grid and
+        holds the generator itself to get next action
+        """
         self.maze_generator = maze_generator
         self.gen = gen
 
 
 class GUI:
+    """
+    Makes and displays a graphical interface using the mlx library.
+    instantiate the class with a Config class
+    Start the gui by running make_gui()
+    """
+
     BYTES_PER_PIXEL = 4
     WIDTH = 1600
     HEIGHT = 1600
@@ -38,19 +53,19 @@ class GUI:
         b"\x02\x0c\x1a\xff",
     ]
     ENCOLORS = [
-        b"\x50\x60\x07\xff",
-        b"\x2a\x2e\x2e\xff",
-        b"\x15\x51\x00\xff",
-        b"\xb1\xdd\xef\xff",
-        b"\x00\x2c\x4a\xff",
+        b"\x00\xff\x00\xff",
+        b"\x00\xff\x00\xff",
+        b"\xff\x00\x00\xff",
+        b"\x00\xff\x00\xff",
+        b"\x00\xff\x00\xff",
     ]
 
     EXCOLORS = [
-        b"\x22\x21\x4e\xff",
-        b"\x4e\x00\x2e\xff",
-        b"\x06\x06\x33\xff",
-        b"\x94\xeb\xfe\xff",
-        b"\x00\x16\x56\xff",
+        b"\x00\x00\xff\xff",
+        b"\x00\x00\xff\xff",
+        b"\x00\x00\xff\xff",
+        b"\x00\x00\xff\xff",
+        b"\xff\x00\x00\xff",
     ]
     FTCOLORS = [
         b"\xa9\xd4\x00\xff",
@@ -61,6 +76,17 @@ class GUI:
     ]
 
     def __init__(self, config: Config) -> None:
+        """
+        initialises the gui
+        sets wall length and width
+        sets all mlx pointers
+        sets current theme and colors
+        sets maze to default value
+        sets config to the given config
+        initializes isfinished and printpath to False
+        calculates Cell offset
+        sets print full image to True
+        """
         self.wall_width, self.wall_length = self.get_maze_size(
             config.WIDTH, config.HEIGHT
         )
@@ -132,6 +158,8 @@ class GUI:
         """
         Takes a cell's position and sets img_ptr's data
         to have a solid wall north of the given position
+        of the given color.
+        (can be bg color or wall color)
         """
         for curr_line in range(self.THICKNESS):
             offset = (
@@ -176,6 +204,8 @@ class GUI:
         """
         Takes a cell's position and sets img_ptr's data
         to have a solid wall south of the given position
+        of the given color.
+        (can be bg color or wall color)
         """
         for curr_line in range(1, self.THICKNESS + 1):
             offset = (
@@ -209,6 +239,8 @@ class GUI:
         """
         Takes a cell's position and sets img_ptr's data
         to have a solid wall west of the given position
+        of the given color.
+        (can be bg color or wall color)
         """
         height_begin = curr_row * self.wall_length
         height_end = curr_row * self.wall_length + self.wall_length
@@ -235,6 +267,8 @@ class GUI:
         """
         Takes a cell's position and sets img_ptr's data
         to have a solid wall east of the given position
+        of the given color.
+        (can be bg color or wall color)
         """
         height_begin = curr_row * self.wall_length
         height_end = curr_row * self.wall_length + self.wall_length
@@ -365,7 +399,10 @@ class GUI:
             self.print_cell(curr_row, curr_col, data, color)
 
     def delete_corner(self, coords: tuple[int, int]) -> None:
-
+        """
+        When breaking walls, since it breaks shorter than it makes,
+        corners sometimes dont get deleted. This function deals with that
+        """
         data_index = (
             coords[1] * self.wall_length * self.WIDTH
             + coords[0] * self.wall_width
@@ -382,6 +419,10 @@ class GUI:
             )
 
     def is_top_left_floating_square(self, coords: tuple[int, int]) -> bool:
+        """
+        checks to see if there might be an undeleted corner
+        top left of this cell
+        """
         if (
             coords[0] <= 0
             or coords[0] >= self.config.WIDTH
@@ -412,6 +453,9 @@ class GUI:
         color: bytes,
         is_break: bool,
     ) -> None:
+        """
+        To print faster this function is used to delete or make 1 wall
+        """
         if direction == Direction.UP:
             self.print_north_wall(coords[1], coords[0], color, is_break)
             self.print_south_wall(coords[1] - 1, coords[0], color, is_break)
@@ -448,6 +492,10 @@ class GUI:
     def break_or_make_wall(
         self, next_dir: tuple[tuple[int, int], Direction | None]
     ) -> None:
+        """
+        First decide if the wall should be made or broken before
+        printing
+        """
         coords = next_dir[0]
         direction = next_dir[1]
 
@@ -569,9 +617,15 @@ class GUI:
         self.print_image(None)
 
     def change_wall_color(self) -> None:
+        """
+        When toggling through the themes, change the wall color
+        """
         self.wall_color = self.COLORS[self.theme]
 
     def change_background_color(self) -> None:
+        """
+        When toggling through the themes, change the background color
+        """
         self.background_color = self.BGCOLORS[self.theme]
 
     def change_theme(self) -> None:
@@ -604,5 +658,8 @@ class GUI:
             self.toggle_path()
 
     def on_close(self, param: Any) -> None:
+        """
+        exit the gui loop when this function is called
+        """
         self.m.mlx_loop_exit(self.mlx_ptr)
         self.m.mlx_do_key_autorepeaton(self.mlx_ptr)
