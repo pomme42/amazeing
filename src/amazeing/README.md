@@ -32,7 +32,7 @@ OUTPUT_FILE=maze.txt
 PERFECT=False
 SEED=1234567
 INSTANT=True
-ALGORITHM = kruskal, prim, huntkill, backtracking, wallpomme, pomme
+ALGORITHM = kruskal, prim, huntkill, backtracking, wall_divide_and_conquer, divide_and_conquer
 FAST=True
 ```
 
@@ -67,7 +67,7 @@ To instantiate the generator you must use the generator class of the algorithm y
 example:
 ```python
 config = mg.parse_file("config.txt")
-generator = mg.WallPommeGenerator(config)
+generator = mg.WallDivideAndConquerGenerator(config)
 ```
 Where config is of class Config and generator a MazeGenerator
 

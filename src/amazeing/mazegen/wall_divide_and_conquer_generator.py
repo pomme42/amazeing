@@ -4,17 +4,19 @@ from math import ceil, floor
 from typing import Generator, TypeVar
 
 from .direction import ALL_DIRECTIONS, Direction
+from .divide_and_conquer_generator import (DivideAndConquerGenerator,
+                                           merge_generators)
 from .maze import Maze
-from .pomme_generator import PommeGenerator, merge_generators
 
 T = TypeVar("T")
 MIN_SIZE = 3
 
 
-class WallPommeGenerator(PommeGenerator):
+class WallDivideAndConquerGenerator(DivideAndConquerGenerator):
     """
     generates mazes
-    with the wallpomme strategy first apply the pomme strategy:
+    with the wall divide and conquer strategy first apply the divide and
+    conquer strategy:
     if the current grid has a width or a height bigger than 3:
     splits it in 4 sub-grids (or 2 if only one of them is bigger than 3)
     then apply the same strategy to each one of them
@@ -64,7 +66,7 @@ class WallPommeGenerator(PommeGenerator):
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         """
-        suplements the self.dumb_add_walls, to the pomme strategy
+        suplements the self.dumb_add_walls, to the divide and conquer strategy
         generates a maze and yields the walls one by one
         just after having destroyed them or created them
         """

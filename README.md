@@ -28,7 +28,7 @@ INSTANT | to generate instantly or to have animation |  INSTANT=False
 ALGORITHM | Which algorithm to use | ALGORITHM=backtracking
 FAST | whether the animation should be fast | FAST=True
 
-The algorithms that are usable are: kruskal, prim, huntkill, backtracking, wallpomme, pomme
+The algorithms that are usable are: kruskal, prim, huntkill, backtracking, wall_divide_and_conquer, divide_and_conquer
 
 ### GUI
 
@@ -76,7 +76,7 @@ if the two cells seperatated by the wall are from different sets
     merges the two sets
     then goes to the next one
 
-### Pomme
+### Divide And Conquer
 
 if the current grid has a width or a height bigger than 3:
 splits it in 4 sub-grids (or 2 if only one of those dimensions is bigger than 3)
@@ -86,9 +86,9 @@ otherwise, it removes all the walls inside of it
 then in the case of the 2x3 and 3x2 it puts a wall in the middle
 and in the case of the 3x3 it puts 2 random walls in the middle
 
-### Wall Pomme
+### Wall Divide And Conquer
 
-same strategy as pomme but adds another step at the end
+same strategy as divide_and_conquer but adds another step at the end
 goes through every possible wall
 check if it can be added without breaking the requirements
 doesn't add the wall if putting it would make the path between the two cells that the wall splits longer than 3 cells
@@ -175,7 +175,7 @@ OUTPUT_FILE=maze.txt
 PERFECT=False
 SEED=1234567
 INSTANT=True
-ALGORITHM = kruskal, prim, huntkill, backtracking, wallpomme, pomme
+ALGORITHM = kruskal, prim, huntkill, backtracking, wall_divide_and_conquer, divide_and_conquer
 FAST=True
 ```
 
@@ -210,7 +210,7 @@ To instantiate the generator you must use the generator class of the algorithm y
 example:
 ```python
 config = mg.parse_file("config.txt")
-generator = mg.WallPommeGenerator(config)
+generator = mg.WallDivideAndConquerGenerator(config)
 ```
 Where config is of class Config and generator a MazeGenerator
 

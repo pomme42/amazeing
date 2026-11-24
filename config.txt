@@ -6,5 +6,5 @@ OUTPUT_FILE=maze.txt
 PERFECT=True
 SEED=1234567
 INSTANT=False
-ALGORITHM = kruskal, prim, huntkill, backtracking, wallpomme, pomme
+ALGORITHM = kruskal, prim, huntkill, backtracking, wall_divide_and_conquer, divide_and_conquer
 FAST=True

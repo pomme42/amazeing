@@ -6,12 +6,12 @@ from .base_maze_generator import BaseMazeGenerator
 from .config.base_config import Algorithm
 from .config.base_config import BaseConfig as Config
 from .direction import Direction
+from .divide_and_conquer_generator import DivideAndConquerGenerator
 from .hun_kill_generator import HuntKillGenerator
 from .kruskal_generator import KruskalGenerator
 from .maze import Maze
-from .pomme_generator import PommeGenerator
 from .prim_generator import PrimGenerator
-from .wall_pomme_generator import WallPommeGenerator
+from .wall_divide_and_conquer_generator import WallDivideAndConquerGenerator
 
 
 class MazeGeneratorError(Exception):
@@ -28,8 +28,8 @@ MAZE_GENERATORS: list[Type[BaseMazeGenerator]] = [
     PrimGenerator,
     HuntKillGenerator,
     BackTrackingGenerator,
-    WallPommeGenerator,
-    PommeGenerator,
+    WallDivideAndConquerGenerator,
+    DivideAndConquerGenerator,
 ]
 
 
@@ -43,14 +43,14 @@ def algorithm_to_generator(algorithm: Algorithm) -> type[BaseMazeGenerator]:
         return HuntKillGenerator
     if algorithm == Algorithm.BACKTRACKING:
         return BackTrackingGenerator
-    if algorithm == Algorithm.POMME:
-        return PommeGenerator
+    if algorithm == Algorithm.DIVIDEANDCONQUER:
+        return DivideAndConquerGenerator
     if algorithm == Algorithm.PRIM:
         return PrimGenerator
     if algorithm == Algorithm.KRUSKAL:
         return KruskalGenerator
     else:
-        return WallPommeGenerator
+        return WallDivideAndConquerGenerator
 
 
 class MazeGenerator(Maze):
@@ -82,8 +82,8 @@ class MazeGenerator(Maze):
             PrimGenerator,
             HuntKillGenerator,
             BackTrackingGenerator,
-            WallPommeGenerator,
-            PommeGenerator,
+            WallDivideAndConquerGenerator,
+            DivideAndConquerGenerator,
         )
         """
         self.config = config
