@@ -43,12 +43,9 @@ class BaseConfig(Protocol):
     HEIGHT: int
     ENTRY: tuple[int, int]
     EXIT: tuple[int, int]
-    OUTPUT_FILE: str
     PERFECT: bool
     SEED: Optional[str]
-    INSTANT: bool
     ALGORITHM: Optional[Algorithm | list[Algorithm]] = None
-    FAST: bool
 
     def regenerate_seed(self) -> None:
         """

@@ -1,5 +1,6 @@
 from typing import Any, Protocol
 
+from ..config import Config
 from ..maze_generation import Maze
 
 
@@ -18,7 +19,7 @@ class Export(Protocol):
     and then export it in one way or another depending on the implementation
     """
 
-    def export(self, maze: Maze) -> Any:
+    def export(self, maze: Maze, config: Config) -> Any:
         """
         takes a maze
         and then export it in one way or another

@@ -54,7 +54,7 @@ def get_maze(config: Config) -> Maze:
         exit(1)
 
 
-def export(maze: Maze) -> None:
+def export(maze: Maze, config: Config) -> None:
     """
     takes a maze
     exports it into a file
@@ -63,7 +63,7 @@ def export(maze: Maze) -> None:
     """
     exporter = StandardExport()
     try:
-        exporter.export(maze)
+        exporter.export(maze, config)
     except OSError as e:
         print(f"error while trying to write the output: {e}", file=sys.stderr)
         exit(1)
@@ -82,7 +82,7 @@ def main() -> None:
     try:
         config = get_config()
         maze = get_maze(config)
-        export(maze)
+        export(maze, config)
         gui = GUI(config)
         gui.make_gui()
     except Exception as e:

@@ -64,7 +64,7 @@ To export the maze to a text file use:
 
 ```python
 exporter = StandardExport()
-exporter.export(maze)
+exporter.export(maze, config)
 ```
 
 This will print the maze and its solution to OUTPUT_FILE defined in the config.

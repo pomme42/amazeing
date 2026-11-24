@@ -1,3 +1,4 @@
+from ..config import Config
 from ..maze_generation import BFS, Maze
 from .export import Export, ExportError
 
@@ -21,10 +22,10 @@ class StandardExport(Export):
     N meaning west, so going up
     """
 
-    def export(self, maze: Maze) -> None:
+    def export(self, maze: Maze, config: Config) -> None:
         """
         takes a maze
-        exports it in maze.config.OUTPUT_FILE with the following format:
+        exports it in config.OUTPUT_FILE with the following format:
         maze, one line per row, each cell being represented in
         hexadecimal with 4 bits each
         (leftmost bit being on if there is a wall on the left)
@@ -46,7 +47,7 @@ class StandardExport(Export):
         raises an OSError if it fails to write to the file
         """
         if not maze.path:
-            path = BFS().solve(maze, maze.config.ENTRY, maze.config.EXIT)
+            path = BFS().solve(maze, config.ENTRY, config.EXIT)
             if not path:
                 raise ExportError("failed to find a path to the maze")
         else:
@@ -55,8 +56,8 @@ class StandardExport(Export):
             ["".join([str(cell) for cell in row]) for row in maze.grid]
         )
         result += "\n\n"
-        result += f"{maze.config.ENTRY[0]},{maze.config.ENTRY[1]}\n"
-        result += f"{maze.config.EXIT[0]},{maze.config.EXIT[1]}\n"
+        result += f"{config.ENTRY[0]},{config.ENTRY[1]}\n"
+        result += f"{config.EXIT[0]},{config.EXIT[1]}\n"
         result += "".join(map(str, path)) + "\n"
-        with open(maze.config.OUTPUT_FILE, "w", encoding="utf8") as f:
+        with open(config.OUTPUT_FILE, "w", encoding="utf8") as f:
             f.write(result)
