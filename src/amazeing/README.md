@@ -67,6 +67,9 @@ To instantiate the generator you must use the generator class of the algorithm y
 example:
 ```python
 config = mg.parse_file("config.txt")
+config = Config(
+    WIDTH=20, HEIGHT=20, ENTRY=(0, 0), EXIT=(19, 19), OUTPUT_FILE=""
+)
 generator = mg.WallDivideAndConquerGenerator(config)
 ```
 Where config is of class Config and generator a MazeGenerator
@@ -77,6 +80,7 @@ To instantly generate a maze use:
 
 ```python
 maze = generator.generate_maze()
+# generator = generator.get_maze_generator() # to get a python generator, useful to generate the maze in real time
 ```
 
 Where generator is the same as above and maze is of Class Maze.

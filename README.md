@@ -9,12 +9,10 @@ In this project, we had to implement a maze generator in Python that takes a con
 ## Instructions
 ### How to run
 ```bash
-python3 a_maze_ing.py config.txt
+make run
 ```
-- a_maze_ing.py: main program file.
-- config.txt: the only argument. It is a plain text file that defines the maze generation options.
 ### Config
-The config is structured as followed:
+The config (config.txt) is structured as followed:
 Key | Description | Example 
 -----|------|------
 WIDTH | Maze width | WIDTH=20
@@ -27,6 +25,20 @@ SEED | randomness seed | SEED=1234567
 INSTANT | to generate instantly or to have animation |  INSTANT=False
 ALGORITHM | Which algorithm to use | ALGORITHM=backtracking
 FAST | whether the animation should be fast | FAST=True
+
+Example config.txt file:
+```
+WIDTH=100
+HEIGHT=100
+ENTRY=0,0
+EXIT=90,90
+OUTPUT_FILE=maze.txt
+PERFECT=False
+SEED=1234567
+INSTANT=True
+ALGORITHM = kruskal, prim, huntkill, backtracking, wall_divide_and_conquer, divide_and_conquer
+FAST=True
+```
 
 The algorithms that are usable are: kruskal, prim, huntkill, backtracking, wall_divide_and_conquer, divide_and_conquer
 
@@ -127,6 +139,17 @@ What could've been better is having a better code structure. A naming convention
 ### Tools
 The python standard library was used throughout the code for various purposes. For the GUI we used the mlx graphical library provided by 42. We also used the pydantic module for model validation.
 
+## Advance Features
+
+### Real Time Maze Generation
+we used python generators so that we could generate the maze as we show each steps
+
+### Different Algorithms
+the program handles multiples algorithm at the same time and the way it chooses which one to use is that it takes the first one that is valid for the given config
+both divide and conquer algorithms are only valid for non perfect mazes meanwhile the others are only valid for perfect mazes
+
+### Fast Image Generation
+We differentiated 2 ways to show images on the gui. The slow way is to repaint the maze every frame, while the fast way is to only repaint the currently worked on wall. This makes it so big mazes are much faster to paint. 
 
 ## Resources
 
@@ -137,6 +160,8 @@ The python standard library was used throughout the code for various purposes. F
 - [Kruskal's Algorithm wikipedia](https://en.wikipedia.org/wiki/Kruskal%27s_algorithm)
 - [Documentation for the mlx library](https://github.com/noradefitero/42_MiniLibX_Python_Manual)
 - [Documentation for the python standard library](https://docs.python.org/3/library/index.html)
+
+no ai was used for the making of this project
 
 ## Reusability
 
@@ -210,6 +235,12 @@ To instantiate the generator you must use the generator class of the algorithm y
 example:
 ```python
 config = mg.parse_file("config.txt")
+"""
+or without using a file:
+config = Config(
+    WIDTH=20, HEIGHT=20, ENTRY=(0, 0), EXIT=(19, 19), OUTPUT_FILE=""
+)
+"""
 generator = mg.WallDivideAndConquerGenerator(config)
 ```
 Where config is of class Config and generator a MazeGenerator
@@ -220,6 +251,7 @@ To instantly generate a maze use:
 
 ```python
 maze = generator.generate_maze()
+# generator = generator.get_maze_generator() # to get a python generator, useful to generate the maze in real time
 ```
 
 Where generator is the same as above and maze is of Class Maze.
