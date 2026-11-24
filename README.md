@@ -26,6 +26,7 @@ PERFECT | is the maze perfect? \n(Does it only have one solution?) | PERFECT=Tru
 SEED | randomness seed | SEED=1234567
 INSTANT | to generate instantly or to have animation |  INSTANT=False
 ALGORITHM | Which algorithm to use | ALGORITHM=backtracking
+FAST | whether the animation should be fast | FAST=True
 
 The algorithms that are usable are: kruskal, prim, huntkill, backtracking, wallpomme, pomme
 
@@ -51,15 +52,54 @@ Starting from the top left, generates a path that wont stop until it cannot move
 
 ### Prim
 
+starts from a random cell in the grid
+adds its walls to the list of walls
+and while there are walls in that list:
+    pops a random wall from the list
+    if only one cell next to the wall is visited then
+        destroys the wall
+        adds the walls of the unvisited cell to the list
+        adds the unvisited cell to the visited ones
+
 ### Kruskal
+
+stores a set for each cell containing only themself
+and a list of all the walls
+it shuffles the latter
+then goes through them one by one
+if the two cells seperatated by the wall are from different sets
+    it destroys the wall
+    merges the two sets
+    then goes to the next one
 
 ### Pomme
 
+if the current grid has a width or a height bigger than 3:
+splits it in 4 sub-grids (or 2 if only one of those dimensions is bigger than 3)
+then apply the same strategy to each one of the sub-grids
+and destroy 4 or 1 random walls to connect the 4 or 2 sub-grids
+otherwise, it removes all the walls inside of it
+then in the case of the 2x3 and 3x2 it puts a wall in the middle
+and in the case of the 3x3 it puts 2 random walls in the middle
+
 ### Wall Pomme
+
+same strategy as pomme but adds another step at the end
+goes through every possible wall
+check if it can be added without breaking the requirements
+doesn't add the wall if putting it would make the path between the two cells that the wall splits longer than 3 cells
 
 ## Solving Algorithm
 
 ### BFS
+
+initialise a queue with only the starting cell in it
+while there is an element in the queue:
+    pops the first one
+    adds the neighbor cells to the queue if they haven't been explored yet
+    store using a dictionnary the index of the previous node when adding the neighbors
+once the maze has been explored if the exit doesn't have the index of a previous node then there is no valid path between them
+otherwise computes the list of direction to get from the start to the end and returns it
 
 ## Team and Project Management
 ### Roles
@@ -83,12 +123,15 @@ For the GUI we used the mlx graphical library provided by 42.
 
 
 ## Resources
-[Wikipedia](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
-: Maze generating algorithms
 
-[Mlx Docs](https://github.com/noradefitero/42_MiniLibX_Python_Manual): Documentation for the mlx library
+- [Maze generating algorithms Wikipedia](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
+- [BFS wikipedia](https://en.wikipedia.org/wiki/Breadth-first_search)
+- [DFS wikipedia](https://en.wikipedia.org/wiki/Depth-first_search)
+- [Prim's Algorithm wikipedia](https://en.wikipedia.org/wiki/Prim%27s_algorithm)
+- [Kruskal's Algorithm wikipedia](https://en.wikipedia.org/wiki/Kruskal%27s_algorithm)
+- [Documentation for the mlx library](https://github.com/noradefitero/42_MiniLibX_Python_Manual)
+- [Documentation for the python standard library](https://docs.python.org/3/library/index.html)
 
-[Python Docs](https://docs.python.org/3/library/index.html): Documentation for the python standard library
 ## Reusability
 
 ### Classes

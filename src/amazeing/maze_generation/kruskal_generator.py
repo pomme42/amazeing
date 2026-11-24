@@ -15,7 +15,7 @@ class KruskalGenerator(BaseMazeGenerator):
     and a list of all the walls
     it shuffles the latter
     then goes through them one by one
-    if the two cells seperatated by the wall are from different cells
+    if the two cells seperatated by the wall are from different sets
         it destroys the wall
         then goes to the next one
     """
