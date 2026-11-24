@@ -7,14 +7,14 @@ class Algorithm(Enum):
     enum of the different algorithms
     - huntkill
     - backtracking
-    - pomme
-    - wallpomme
+    - divide_and_conquer
+    - wall_divide_and_conquer
     """
 
     HUNTKILL = "huntkill"
     BACKTRACKING = "backtracking"
-    POMME = "pomme"
-    WALLPOMME = "wallpomme"
+    DIVIDEANDCONQUER = "divide_and_conquer"
+    WALLDIVIDEANDCONQUER = "wall_divide_and_conquer"
     PRIM = "prim"
     KRUSKAL = "kruskal"
 

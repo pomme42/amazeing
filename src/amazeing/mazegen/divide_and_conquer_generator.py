@@ -24,7 +24,7 @@ def merge_generators(
             yield value
 
 
-class PommeGenerator(BaseMazeGenerator):
+class DivideAndConquerGenerator(BaseMazeGenerator):
     """
     generates mazes
     with the following strategy:
@@ -431,7 +431,7 @@ class PommeGenerator(BaseMazeGenerator):
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
         """
-        apply the pomme strategy:
+        apply the divide and conquer strategy:
         if the current grid has a width or a height bigger than 3:
         splits it in 4 sub-grids (or 2 if only one of them is bigger than 3)
         then apply the same strategy to each one of them
@@ -455,7 +455,7 @@ class PommeGenerator(BaseMazeGenerator):
     @classmethod
     def is_valid_for_config(self, config: Config) -> bool:
         """
-        check whether the pomme strategy is valid given the config
+        check whether the divide and conquer strategy is valid given the config
         returns False if the PEFECT setting is set to true
         false otherwise
         """
