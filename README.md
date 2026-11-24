@@ -120,13 +120,12 @@ otherwise computes the list of direction to get from the start to the end and re
 ### Planning
 At the start we both worked in parallel, fleerent making the gui and grlemonn making the generator. After both were done and had a working prototype, fleerent made an extra generating algorithm while grlemonn worked on making a non-perfect maze. Then it was just a matter of fixing the bugs and getting everything ready for the exported module.
 
-### Possible Improvements
-- Documentation
-- Code structure
-- Naming
- 
+### What worked well and what could be improved
+We worked very well in parralel and coding wasn't an issue. Since we were both confident in our work, we could work fast.
+What could've been better is having a better code structure. A naming convention or having documentation through development wouldn't have been bad either.
+
 ### Tools
-For the GUI we used the mlx graphical library provided by 42.
+The python standard library was used throughout the code for various purposes. For the GUI we used the mlx graphical library provided by 42. We also used the pydantic module for model validation.
 
 
 ## Resources
@@ -140,6 +139,10 @@ For the GUI we used the mlx graphical library provided by 42.
 - [Documentation for the python standard library](https://docs.python.org/3/library/index.html)
 
 ## Reusability
+
+### Introduction
+
+The following is documentation for how to use our mazegen module. This only contains the maze generation and not the gui or the exporter.
 
 ### Classes
 
