@@ -8,7 +8,21 @@ from .direction import ALL_DIRECTIONS, Direction
 
 
 class HuntKillGenerator(BaseMazeGenerator):
+    """
+    generates mazes
+    with the following strategy:
+    Starting in the top left, generate a random path until not possible
+    anymore, then find the next possible square to generate from starting from
+    the top left and repeat these steps to get a whole maze.
+    """
+
     def __init__(self, config: Config) -> None:
+        """
+        initialises the generator
+        sets the config
+        sets the grid as fully filled with walls
+        raises an ValueError if the config is not valid for this generator
+        """
         if not self.is_valid_for_config(config):
             raise ValueError("maze generator not valid for config")
         self.config = config
@@ -20,20 +34,20 @@ class HuntKillGenerator(BaseMazeGenerator):
 
     @classmethod
     def is_valid_for_config(cls, config: Config) -> bool:
+        """
+        checks if the hunt and kill strategy is valid for the given config
+        returns True if so, False otherwise
+        the strategy is valid if the perfect setting is set to True
+        """
         return config.PERFECT
 
     def _hunt(
         self, curr_x: int, curr_y: int, dir: Direction
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
-        # if dir == Direction.DOWN:
-        #     self.grid[curr_y][curr_x] = (
-        #         self.grid[curr_y][curr_x] & Cell.SOUTH_OPEN
-        #     )
-        # else:
-        #     self.grid[curr_y][curr_x] = (
-        #         self.grid[curr_y][curr_x] & Cell.EAST_OPEN
-        #     )
-        # yield ((curr_x, curr_y), dir)
+        """
+        First opens the wall connecting to this path, then it makes a random
+        path until it can't go further anymore
+        """
         directions = [direction for direction in ALL_DIRECTIONS]
         i = 0
         temp_x = curr_x
@@ -75,6 +89,13 @@ class HuntKillGenerator(BaseMazeGenerator):
     def _hnk(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        """
+        Use a hunt and kill algorithm to generate a maze. This algorithm will
+        generate a random winding path until the path has no way forward,
+        where it then ends. Then it will take the top left most cell that can
+        have a path and generate another random path. These steps repeat until
+        the maze is fully generated
+        """
         if len(self.visited_squares) != 0:
             for event in self.open_extra_cells_42():
                 yield event
@@ -104,6 +125,9 @@ class HuntKillGenerator(BaseMazeGenerator):
     def release_walls(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        """
+        At the end of generation, fully open the tricky walls around the 42.
+        """
         x = (self.config.WIDTH - 1) // 2
         y = (self.config.HEIGHT - 1) // 2
         extra_cells = [
@@ -125,6 +149,10 @@ class HuntKillGenerator(BaseMazeGenerator):
     def open_extra_cells_42(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        """
+        At the begin of generation,
+        partially open some tricky walls around the 42.
+        """
         x = (self.config.WIDTH - 1) // 2
         y = (self.config.HEIGHT - 1) // 2
         extra_cells = [
@@ -148,6 +176,13 @@ class HuntKillGenerator(BaseMazeGenerator):
     def get_maze_generator(
         self,
     ) -> Generator[tuple[tuple[int, int], Direction | None], None, None]:
+        """
+        Use a hunt and kill algorithm to generate a maze. This algorithm will
+        generate a random winding path until the path has no way forward,
+        where it then ends. Then it will take the top left most cell that can
+        have a path and generate another random path. These steps repeat until
+        the maze is fully generated
+        """
         random.seed(self.config.SEED)
         self.visited_squares = set(self.config.get_cells_42())
         return self._hnk()

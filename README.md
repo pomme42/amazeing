@@ -22,11 +22,12 @@ HEIGHT | Maze height | HEIGHT=15
 ENTRY | Entry coordinates (x, y) | ENTRY=0,0
 EXIT | Exit coordinates (x,y) | EXIT=4,4
 OUTPUT_FILE | Output filename | OUTPUT_FILE=maze.txt
-PERFECT | is the maze perfect? | PERFECT=True
+PERFECT | is the maze perfect? \n(Does it only have one solution?) | PERFECT=True
 SEED | randomness seed | SEED=1234567
-ALGORITHM | Which algorithm to use | ALGORITHM=BT
+INSTANT | to generate instantly or to have animation |  INSTANT=False
+ALGORITHM | Which algorithm to use | ALGORITHM=backtracking
 
-The algorithms that are usable are: BT, HK
+The algorithms that are usable are: kruskal, prim, huntkill, backtracking, wallpomme, pomme
 
 ### GUI
 
@@ -48,9 +49,17 @@ Starting from a random point, creating a random path. If this random path cannot
 
 Starting from the top left, generates a path that wont stop until it cannot move anymore. Then it stops generating from that path and starts generating a new path from the next closest to the top left. It repeats this until there are no more paths to make.
 
-### Im-Perfect maze
+### Prim
+
+### Kruskal
+
+### Pomme
+
+### Wall Pomme
 
 ## Solving Algorithm
+
+### BFS
 
 ## Team and Project Management
 ### Roles
