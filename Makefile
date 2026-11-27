@@ -1,7 +1,7 @@
 MAIN_SCRIPT=a_maze_ing.py
 
 run: install
-	python3 $(MAIN_SCRIPT)
+	uv run python3 $(MAIN_SCRIPT)
 
 install:
 	uv sync
