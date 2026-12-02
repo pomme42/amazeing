@@ -1,5 +1,1 @@
-Perfect=1
-limitation on the size of the maze so that it doesn't crash
 handling <C-c> and <C-d> (mlx)
-entry and exit not valid if inside the 42
-multiple times the same parameter
