@@ -2,7 +2,8 @@ import random
 from functools import cache
 from typing import Any, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import (BaseModel, ConfigDict, Field, field_validator,
+                      model_validator)
 
 from .base_config import Algorithm
 
@@ -64,6 +65,8 @@ class Config(BaseModel):
     FAST: bool (default=False), whether the animation should be fast or slow
         doesn't impact small mazes much
     """
+
+    model_config = ConfigDict(extra="forbid")
 
     WIDTH: int = Field(ge=1, le=100)
     HEIGHT: int = Field(ge=1, le=100)
@@ -217,7 +220,10 @@ def parse_file(file_name: str) -> Config:
             raise SyntaxError(
                 f"Error - line must contain an equal sign: '{line}'"
             )
-        settings[line.split("=")[0].strip()] = "=".join(
-            line.split("=")[1:]
-        ).strip()
+        key = line.split("=")[0].strip()
+        if key in settings:
+            raise SyntaxError(
+                f"Error - setting: '{key}' occurs multiple times"
+            )
+        settings[key] = "=".join(line.split("=")[1:]).strip()
     return Config.model_validate(settings)
