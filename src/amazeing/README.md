@@ -36,6 +36,10 @@ ALGORITHM = kruskal, prim, huntkill, backtracking, wall_divide_and_conquer, divi
 FAST=True
 ```
 
+for booleans,
+True can be expressed as: True, true or yes
+False can be expressed as: False, false or no
+
 ### Cell
 The Cells purpose is to say which walls it has.
 

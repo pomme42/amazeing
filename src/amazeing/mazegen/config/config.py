@@ -73,11 +73,11 @@ class Config(BaseModel):
     ENTRY: tuple[int, int]
     EXIT: tuple[int, int]
     OUTPUT_FILE: str
-    PERFECT: bool = False
+    PERFECT: bool = Field(False, strict=True)
     SEED: Optional[str] = generate_seed()
-    INSTANT: bool = False
+    INSTANT: bool = Field(False, strict=True)
     ALGORITHM: Optional[Algorithm | list[Algorithm]] = None
-    FAST: bool = False
+    FAST: bool = Field(False, strict=True)
 
     @field_validator("ALGORITHM", mode="before")
     @classmethod
@@ -91,6 +91,15 @@ class Config(BaseModel):
             return map(lambda x: x.strip().lower(), data.split(","))
         elif type(data) is str:
             return data.strip().lower()
+        return data
+
+    @field_validator("PERFECT", "INSTANT", "FAST", mode="before")
+    @classmethod
+    def check_bool(cls, data: Any) -> Any:
+        if data in ["True", "true", "yes"]:
+            return True
+        elif data in ["False", "false", "no"]:
+            return False
         return data
 
     @field_validator("ENTRY", "EXIT", mode="before")
