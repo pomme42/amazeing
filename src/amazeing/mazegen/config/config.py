@@ -1,5 +1,4 @@
 import random
-import sys
 from functools import cache
 from typing import Any, Optional
 
@@ -138,6 +137,11 @@ class Config(BaseModel):
             raise ValueError(
                 f"{name}, y ({y}) must be smaller than HEIGHT ({self.HEIGHT})"
             )
+        if self.is_pos_in_42(pos):
+            raise ValueError(
+                f"{name}, position ({x}, {y}) must "
+                + "not be part of the 42 pattern",
+            )
 
     @model_validator(mode="after")
     def check_valid_entry_and_exit(self) -> "Config":
@@ -150,7 +154,6 @@ class Config(BaseModel):
         """
         self._check_valid_pos(self.ENTRY, "ENTRY")
         self._check_valid_pos(self.EXIT, "EXIT")
-        self.warning_missing_42()
         return self
 
     def regenerate_seed(self) -> None:
@@ -159,30 +162,6 @@ class Config(BaseModel):
         """
         self.SEED = generate_seed()
 
-    def warning_missing_42(self) -> None:
-        """
-        checks if there is gonna be a 42 in the maze
-        and warn on stderr if there isn't
-        cases in which there isn't:
-        - maze too small
-        - entry or exit on one of the cell the 42 should have occupied
-        """
-        if self.is_grid_too_small_for_42():
-            print(
-                "didn't put the 42 because grid too small",
-                file=sys.stderr,
-            )
-        elif self.is_entry_in_42():
-            print(
-                "didn't put the 42 because of the entry position",
-                file=sys.stderr,
-            )
-        elif self.is_exit_in_42():
-            print(
-                "didn't put the 42 because of the exit position",
-                file=sys.stderr,
-            )
-
     def __get_cells_42(self) -> list[tuple[int, int]]:
         """
         returns the list of the cells
@@ -190,21 +169,13 @@ class Config(BaseModel):
         """
         return get_cells_42_helper(self.WIDTH, self.HEIGHT)
 
-    def is_entry_in_42(self) -> bool:
+    def is_pos_in_42(self, pos: tuple[int, int]) -> bool:
         """
-        check whether the entry is on one of the cells
+        check whether the position (x, y) is on one of the cells
         the 42 should occupied return True if such
         False otherwise
         """
-        return self.ENTRY in self.__get_cells_42()
-
-    def is_exit_in_42(self) -> bool:
-        """
-        check whether the exit is on one of the cells
-        the 42 should occupied return True if such
-        False otherwise
-        """
-        return self.EXIT in self.__get_cells_42()
+        return pos in self.__get_cells_42()
 
     def is_grid_too_small_for_42(self) -> bool:
         """
