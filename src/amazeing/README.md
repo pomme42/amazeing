@@ -7,8 +7,8 @@
 
 The config class has follwing fields:
 ```python
-    WIDTH: int = Field(ge=1)
-    HEIGHT: int = Field(ge=1)
+    WIDTH: int = Field(ge=1, le=100)
+    HEIGHT: int = Field(ge=1, le=100)
     ENTRY: tuple[int, int]
     EXIT: tuple[int, int]
     OUTPUT_FILE: str
